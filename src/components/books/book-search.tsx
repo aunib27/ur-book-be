@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { addOpenLibraryBook } from "@/app/(app)/library/actions";
 import { Alert } from "@/components/ui/alert";
@@ -89,6 +90,17 @@ export function BookSearch() {
           </ul>
         )}
       </div>
+
+      <p className="border-t border-line pt-5 text-sm text-muted">
+        Can&apos;t find it?{" "}
+        <Link
+          href={query.trim() ? `/library/add/manual?title=${encodeURIComponent(query.trim().slice(0, 500))}` : "/library/add/manual"}
+          className="font-medium text-brown underline underline-offset-4 hover:text-ink"
+        >
+          Add it by hand
+        </Link>
+        .
+      </p>
     </div>
   );
 }
