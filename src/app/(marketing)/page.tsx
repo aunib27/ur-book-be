@@ -25,7 +25,7 @@ export default function LandingPage() {
         <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Link
             href="/signup"
-            className="rounded-input bg-sage px-6 py-3 font-medium text-surface transition-colors hover:bg-sage-hover"
+            className="rounded-input bg-sage px-6 py-3 font-semibold text-ink transition-colors hover:bg-sage/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown"
           >
             Sign up
           </Link>

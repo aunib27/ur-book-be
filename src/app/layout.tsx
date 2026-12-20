@@ -13,7 +13,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Ur_book_Be",
+  title: { default: "Ur_book_Be", template: "%s · Ur_book_Be" },
   description: "A warm, private reading journal and book tracker.",
 };
 

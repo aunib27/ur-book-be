@@ -15,6 +15,12 @@
   --color-muted: #6b645b;
   --color-line: #e7dfd1;
 
+  /* Feedback colours. Text on these meets WCAG AA (4.5:1) against the card
+     and page backgrounds. */
+  --color-danger: #9b3b2e;
+  --color-danger-soft: #f8e9e5;
+  --color-sage-soft: #e8efe9;
+
   /* The variables on the right are created by next/font in layout.tsx */
   --font-serif: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
