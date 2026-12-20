@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run lint)",
+      "Bash(npm run build)",
+      "Bash(npm run test:db*)",
+      "Bash(node --check *)",
+      "Bash(node supabase/tests/*)",
+      "Bash(node node_modules/supabase/dist/supabase.js db query --remote --read-only *)",
+      "Bash(node node_modules/supabase/dist/supabase.js db advisors *)",
+      "Bash(npx supabase migration list*)",
+      "Bash(npx supabase db push --remote --dry-run*)",
+      "Bash(node node_modules/supabase/dist/supabase.js db push --remote --dry-run*)",
+      "Bash(npx supabase db advisors *)",
+      "Bash(npx supabase gen types *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git branch --show-current)"
+    ]
+  }
+}
