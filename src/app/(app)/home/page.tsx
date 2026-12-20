@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getProfile, requireUser } from "@/lib/auth/user";
@@ -31,6 +32,13 @@ async function HomeContent() {
           Your reading journal is ready. Your library, bookshelf and reading stats will appear here as we build them.
         </p>
       </div>
+
+      <Link
+        href="/library/add"
+        className="inline-block rounded-input bg-sage px-5 py-3 text-base font-semibold text-ink shadow-sm transition-colors hover:bg-sage/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown"
+      >
+        Add a book
+      </Link>
 
       <section className="rounded-card border border-line bg-surface p-6 shadow-soft">
         <h2 className="font-serif text-xl font-semibold">Your account</h2>
