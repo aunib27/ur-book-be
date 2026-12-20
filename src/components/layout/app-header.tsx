@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { logout } from "@/app/(app)/actions";
 import { getProfile, requireUser } from "@/lib/auth/user";
+import { AppNav } from "./app-nav";
 
 // Top bar of the signed-in area: wordmark, who is signed in, and Log out.
-// (The five main nav links from BLUEPRINT section 8 arrive with their pages.)
 export async function AppHeader() {
   const user = await requireUser();
   const profile = await getProfile();
@@ -11,6 +11,8 @@ export async function AppHeader() {
 
   return (
     <HeaderFrame>
+      <AppNav variant="top" />
+      <AppNav variant="bottom" />
       <div className="flex items-center gap-3">
         {who && (
           <span className="hidden max-w-[16rem] truncate text-sm text-muted sm:inline" title={user.email ?? undefined}>

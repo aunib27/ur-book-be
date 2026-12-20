@@ -61,7 +61,14 @@ function BookFormInner(props: BookFormProps & { onAddAnother: () => void }) {
   return (
     <form action={formAction} noValidate className="space-y-5">
       {state.status === "error" && state.message && <Alert variant="error">{state.message}</Alert>}
-      {!isAdd && state.status === "success" && <Alert variant="success">{state.message}</Alert>}
+      {!isAdd && state.status === "success" && (
+        <Alert variant="success">
+          {state.message}{" "}
+          <Link href={`/library/${props.userBookId}`} className="font-medium underline underline-offset-4">
+            Back to book
+          </Link>
+        </Alert>
+      )}
       {!isAdd && <input type="hidden" name="userBookId" value={props.userBookId} />}
 
       <TextField label="Title" name="title" defaultValue={v("title")} error={err?.title} maxLength={500} required />

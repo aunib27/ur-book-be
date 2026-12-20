@@ -1,0 +1,134 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { BookCover } from "@/components/books/book-cover";
+import { RemoveBookButton } from "@/components/books/remove-book-button";
+import { StatusChanger } from "@/components/books/status-changer";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getProfile } from "@/lib/auth/user";
+import { getLibraryEntry } from "@/lib/books/library";
+
+export async function generateMetadata({ params }: PageProps<"/library/[userBookId]">): Promise<Metadata> {
+  const { userBookId } = await params;
+  const entry = await getLibraryEntry(userBookId);
+  return { title: entry?.book.title ?? "Book" };
+}
+
+export default function BookDetailPage({ params }: PageProps<"/library/[userBookId]">) {
+  return (
+    <Suspense fallback={<DetailSkeleton />}>
+      <BookDetail params={params} />
+    </Suspense>
+  );
+}
+
+async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]">["params"] }) {
+  const { userBookId } = await params;
+  const [entry, profile] = await Promise.all([getLibraryEntry(userBookId), getProfile()]);
+  if (!entry) notFound();
+  const { book } = entry;
+  // Shown in the user's own timezone (CLAUDE.md: dates use profile.timezone).
+  const added = new Date(entry.created_at).toLocaleDateString("en-GB", {
+    dateStyle: "medium",
+    timeZone: profile?.timezone ?? "UTC",
+  });
+  const author = book.authors.join(", ");
+
+  const facts = [
+    book.publication_year ? { label: "Published", value: String(book.publication_year) } : null,
+    book.page_count ? { label: "Pages", value: String(book.page_count) } : null,
+    book.isbn_13 ? { label: "ISBN-13", value: book.isbn_13 } : null,
+    book.isbn_10 && !book.isbn_13 ? { label: "ISBN-10", value: book.isbn_10 } : null,
+    { label: "Added", value: added },
+  ].filter((f): f is { label: string; value: string } => f !== null);
+
+  return (
+    <div className="space-y-10">
+      <Link href="/library" className="text-sm text-muted underline-offset-4 hover:underline">
+        ← Library
+      </Link>
+
+      <div className="grid gap-8 sm:grid-cols-[12rem_1fr] sm:gap-10">
+        <BookCover title={book.title} author={author} coverUrl={book.cover_url} className="mx-auto w-40 sm:mx-0 sm:w-48" />
+
+        <div className="min-w-0 space-y-6">
+          <div>
+            <h1 className="font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{book.title}</h1>
+            {book.subtitle && <p className="mt-1 font-serif text-xl text-muted">{book.subtitle}</p>}
+            {author && <p className="mt-3 text-lg text-ink">{author}</p>}
+          </div>
+
+          <StatusChanger userBookId={entry.id} status={entry.status} />
+
+          <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
+            {facts.map((f) => (
+              <div key={f.label}>
+                <dt className="text-muted">{f.label}</dt>
+                <dd className="mt-0.5 font-medium">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+            <Link
+              href={`/library/${entry.id}/edit`}
+              className="font-medium text-brown underline underline-offset-4 hover:text-ink"
+            >
+              Edit details
+            </Link>
+            <span className="text-muted">
+              {book.source === "openlibrary" ? (
+                <>
+                  From{" "}
+                  <a
+                    href={`https://openlibrary.org${book.ol_edition_key ?? book.ol_work_key}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-4 hover:text-ink"
+                  >
+                    Open Library
+                  </a>
+                </>
+              ) : (
+                "Added by you (private)"
+              )}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {book.description && (
+        <section className="rounded-card border border-line bg-surface p-6 shadow-soft">
+          <h2 className="font-serif text-xl font-semibold">About this book</h2>
+          <p className="mt-3 max-w-prose whitespace-pre-line leading-7 text-ink">{book.description}</p>
+        </section>
+      )}
+
+      <section className="rounded-card border border-dashed border-line bg-surface p-6">
+        <h2 className="font-serif text-xl font-semibold">Your journal</h2>
+        <p className="mt-2 text-muted">Rating, review, reading dates and progress for this book are coming soon.</p>
+      </section>
+
+      <div className="border-t border-line pt-6">
+        <RemoveBookButton userBookId={entry.id} title={book.title} />
+      </div>
+    </div>
+  );
+}
+
+function DetailSkeleton() {
+  return (
+    <div role="status" aria-label="Loading book" className="space-y-8">
+      <Skeleton className="h-4 w-20" />
+      <div className="grid gap-8 sm:grid-cols-[12rem_1fr]">
+        <Skeleton className="mx-auto aspect-[2/3] w-40 sm:mx-0 sm:w-48" />
+        <div className="space-y-3">
+          <Skeleton className="h-10 w-3/4" />
+          <Skeleton className="h-5 w-1/3" />
+          <Skeleton className="h-11 w-64" />
+        </div>
+      </div>
+    </div>
+  );
+}

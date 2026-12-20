@@ -40,8 +40,8 @@ async function EditContent({ params }: { params: PageProps<"/library/[userBookId
   return (
     <>
       <div>
-        <Link href="/home" className="text-sm text-muted underline-offset-4 hover:underline">
-          ← Home
+        <Link href={`/library/${entry.id}`} className="text-sm text-muted underline-offset-4 hover:underline">
+          ← Back to book
         </Link>
         <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight">Edit details</h1>
       </div>

@@ -1,0 +1,42 @@
+import "server-only";
+import { cache } from "react";
+import { z } from "zod";
+import { requireUser } from "@/lib/auth/user";
+import { createClient } from "@/lib/supabase/server";
+
+// Reads the signed-in user's library. RLS already limits user_books to the
+// caller's own rows; the explicit user_id filter is a second safety net.
+
+/** Every book in the user's library with the fields the grid needs. */
+export const getLibrary = cache(async () => {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("user_books")
+    .select("id, status, created_at, finished_at, book:books(title, authors, cover_url)")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    // A personal library; filtering/sorting happens in the app (see library-filters.ts).
+    .limit(2000);
+  if (error) throw new Error(`Could not load your library: ${error.message}`);
+  // book is never null (user_books.book_id is NOT NULL and the book is visible to its owner).
+  return (data ?? []).filter((row) => row.book !== null) as (Omit<(typeof data)[number], "book"> & {
+    book: NonNullable<(typeof data)[number]["book"]>;
+  })[];
+});
+
+/** One library entry with its full book record, or null if it isn't the user's. */
+export const getLibraryEntry = cache(async (userBookId: string) => {
+  if (!z.uuid().safeParse(userBookId).success) return null;
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("user_books")
+    .select("id, status, current_page, started_at, finished_at, created_at, book:books(*)")
+    .eq("id", userBookId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (error) throw new Error(`Could not load that book: ${error.message}`);
+  if (!data?.book) return null;
+  return { ...data, book: data.book };
+});

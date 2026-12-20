@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { hasDuplicateManualBook } from "@/lib/books/manual";
 import { getOrCreateSharedBook } from "@/lib/books/shared-book";
@@ -209,6 +210,81 @@ export async function updateBookDetails(_previous: FormState, formData: FormData
 
   revalidatePath("/library");
   revalidatePath("/home");
+  revalidatePath(`/library/${userBookId}`);
   revalidatePath(`/library/${userBookId}/edit`);
   return { status: "success", message: "Your changes were saved.", values };
+}
+
+// ---------------------------------------------------------------------------
+// Library entry: change status, remove (BLUEPRINT M6)
+// ---------------------------------------------------------------------------
+
+const statusSchema = z.object({
+  userBookId: z.uuid(),
+  status: z.enum(READING_STATUSES),
+});
+
+export type StatusResult = { ok: true; status: ReadingStatus } | { ok: false; message: string };
+
+/** Changes the reading status of one of the user's books. (Dates arrive with the journal in M7.) */
+export async function updateReadingStatus(input: { userBookId: string; status: string }): Promise<StatusResult> {
+  const parsed = statusSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: "That status isn't valid." };
+
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("user_books")
+    .update({ status: parsed.data.status })
+    .eq("id", parsed.data.userBookId)
+    .eq("user_id", user.id)
+    .select("id");
+  if (error) {
+    console.error("updateReadingStatus failed", error.code);
+    return { ok: false, message: "We couldn't change the status. Please try again." };
+  }
+  if (!data?.length) return { ok: false, message: "We couldn't find that book in your library." };
+
+  revalidatePath("/library");
+  revalidatePath(`/library/${parsed.data.userBookId}`);
+  revalidatePath("/home");
+  return { ok: true, status: parsed.data.status };
+}
+
+/**
+ * Removes a book from the user's library. Its journal data (progress logs,
+ * quotes, tags) goes with it via the database's ON DELETE CASCADE. A private
+ * manual book is deleted too, since nobody else can use it; a shared Open
+ * Library book stays in the catalogue for other readers.
+ */
+export async function removeFromLibrary(input: { userBookId: string }): Promise<{ ok: false; message: string }> {
+  const parsed = z.object({ userBookId: z.uuid() }).safeParse(input);
+  if (!parsed.success) return { ok: false, message: "We couldn't find that book in your library." };
+
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { data: entry, error: readError } = await supabase
+    .from("user_books")
+    .select("id, book:books(id, source, created_by)")
+    .eq("id", parsed.data.userBookId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (readError || !entry) return { ok: false, message: "We couldn't find that book in your library." };
+
+  const { error } = await supabase.from("user_books").delete().eq("id", entry.id).eq("user_id", user.id);
+  if (error) {
+    console.error("removeFromLibrary failed", error.code);
+    return { ok: false, message: "We couldn't remove that book. Please try again." };
+  }
+
+  const book = entry.book;
+  if (book && book.source === "manual" && book.created_by === user.id) {
+    // Best effort: an orphaned private row is harmless, so a failure here is only logged.
+    const { error: bookError } = await supabase.from("books").delete().eq("id", book.id).eq("created_by", user.id);
+    if (bookError) console.error("removeFromLibrary: manual book cleanup failed", bookError.code);
+  }
+
+  revalidatePath("/library");
+  revalidatePath("/home");
+  redirect("/library");
 }
