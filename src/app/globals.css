@@ -1,26 +1,32 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/*
+  Design tokens (BLUEPRINT §8).
+  Tailwind v4 reads this @theme block and creates utility classes from it,
+  e.g. --color-cream -> bg-cream / text-cream, --shadow-soft -> shadow-soft.
+*/
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-cream: #faf6ee;
+  --color-surface: #fffdf8;
+  --color-sage: #7c9a82;
+  --color-sage-hover: #66846c;
+  --color-brown: #8b5e3c;
+  --color-ink: #2e2a25;
+  --color-muted: #6b645b;
+  --color-line: #e7dfd1;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* The variables on the right are created by next/font in layout.tsx */
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --radius-card: 12px;
+  --radius-input: 8px;
+
+  --shadow-soft: 0 1px 3px rgb(46 42 37 / 0.06), 0 4px 12px rgb(46 42 37 / 0.04);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
 }
