@@ -1,0 +1,15 @@
+-- supabase/seed.sql
+--
+-- Intentionally empty.
+--
+-- The Supabase CLI runs this file only on a LOCAL `supabase db reset`.
+-- It is NOT run by `supabase db push`, so it can never seed the hosted
+-- development or production databases.
+--
+-- Reference data that the app needs in every environment (the 21 fixed
+-- genres) is therefore seeded inside a migration instead:
+--   supabase/migrations/<timestamp>_create_genres.sql
+--
+-- This file is kept so the `db.seed.sql_paths` entry in
+-- supabase/config.jsonc still points at a real file. Do not rely on it
+-- for hosted seeding, and do not put real or personal data in it.
