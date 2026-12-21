@@ -13,7 +13,7 @@ export const getLibrary = cache(async () => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("user_books")
-    .select("id, status, created_at, finished_at, book:books(title, authors, cover_url)")
+    .select("id, status, created_at, finished_at, book:books(title, authors, cover_url), user_book_tags(tag_id)")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     // A personal library; filtering/sorting happens in the app (see library-filters.ts).
@@ -32,7 +32,7 @@ export const getLibraryEntry = cache(async (userBookId: string) => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("user_books")
-    .select("id, status, current_page, started_at, finished_at, rating, reaction, review, created_at, book:books(*)")
+    .select("id, status, current_page, started_at, finished_at, rating, reaction, review, genre_id, created_at, book:books(*)")
     .eq("id", userBookId)
     .eq("user_id", user.id)
     .maybeSingle();

@@ -1,6 +1,8 @@
 type TextAreaProps = {
   label: string;
   name: string;
+  /** Override when the same field appears more than once on a page (ids must be unique). */
+  id?: string;
   defaultValue?: string;
   error?: string;
   hint?: string;
@@ -9,8 +11,8 @@ type TextAreaProps = {
 };
 
 // Same look and accessibility wiring as TextField, for longer text.
-export function TextArea({ label, name, defaultValue, error, hint, maxLength, rows = 5 }: TextAreaProps) {
-  const id = `field-${name}`;
+export function TextArea({ label, name, id: idOverride, defaultValue, error, hint, maxLength, rows = 5 }: TextAreaProps) {
+  const id = idOverride ?? `field-${name}`;
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined;

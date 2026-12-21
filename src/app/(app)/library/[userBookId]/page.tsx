@@ -9,6 +9,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getProfile } from "@/lib/auth/user";
 import { JournalForm } from "@/components/journal/journal-form";
 import { ProgressForm } from "@/components/journal/progress-form";
+import { GenreSelect } from "@/components/books/genre-select";
+import { TagPicker } from "@/components/books/tag-picker";
+import { QuoteSection } from "@/components/journal/quotes";
+import { getGenres, getEntryTags, getQuotes, getUserTags } from "@/lib/books/extras";
 import { getLibraryEntry, getReadingLogs } from "@/lib/books/library";
 import { formatDateString } from "@/lib/utils/dates";
 
@@ -28,10 +32,14 @@ export default function BookDetailPage({ params }: PageProps<"/library/[userBook
 
 async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]">["params"] }) {
   const { userBookId } = await params;
-  const [entry, profile, logs] = await Promise.all([
+  const [entry, profile, logs, genres, entryTags, allTags, quotes] = await Promise.all([
     getLibraryEntry(userBookId),
     getProfile(),
     getReadingLogs(userBookId),
+    getGenres(),
+    getEntryTags(userBookId),
+    getUserTags(),
+    getQuotes(userBookId),
   ]);
   if (!entry) notFound();
   const { book } = entry;
@@ -66,7 +74,12 @@ async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]
             {author && <p className="mt-3 text-lg text-ink">{author}</p>}
           </div>
 
-          <StatusChanger userBookId={entry.id} status={entry.status} />
+          <div className="grid gap-6 sm:grid-cols-2">
+            <StatusChanger userBookId={entry.id} status={entry.status} />
+            <GenreSelect userBookId={entry.id} genreId={entry.genre_id} genres={genres} />
+          </div>
+
+          <TagPicker userBookId={entry.id} tags={entryTags} suggestions={allTags.map((t) => t.name)} />
 
           <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
             {facts.map((f) => (
@@ -151,6 +164,16 @@ async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]
             startedAt={entry.started_at}
             finishedAt={entry.finished_at}
           />
+        </div>
+      </section>
+
+      <section aria-labelledby="quotes-heading" className="rounded-card border border-line bg-surface p-6 shadow-soft">
+        <h2 id="quotes-heading" className="font-serif text-xl font-semibold">
+          Quotes
+        </h2>
+        <p className="mt-1 text-sm text-muted">Lines worth keeping. Private to you.</p>
+        <div className="mt-4">
+          <QuoteSection userBookId={entry.id} quotes={quotes} />
         </div>
       </section>
 

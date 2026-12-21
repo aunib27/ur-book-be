@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SettingsForm } from "@/components/settings/settings-form";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TagManager } from "@/components/settings/tag-manager";
 import { getProfile, requireUser } from "@/lib/auth/user";
+import { getUserTags } from "@/lib/books/extras";
 import { listTimeZones } from "@/lib/utils/dates";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -23,7 +25,7 @@ export default function SettingsPage() {
 
 async function SettingsContent() {
   const user = await requireUser();
-  const profile = await getProfile();
+  const [profile, tags] = await Promise.all([getProfile(), getUserTags()]);
 
   return (
     <>
@@ -40,6 +42,13 @@ async function SettingsContent() {
           timezone={profile?.timezone ?? "UTC"}
           timezones={listTimeZones()}
         />
+      </section>
+      <section aria-labelledby="tags-heading" className="rounded-card border border-line bg-surface p-6 shadow-soft">
+        <h2 id="tags-heading" className="font-serif text-xl font-semibold">
+          Your tags
+        </h2>
+        <p className="mt-1 mb-4 text-sm text-muted">Deleting a tag removes the label only; your books stay.</p>
+        <TagManager tags={tags} />
       </section>
     </>
   );

@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 type TextFieldProps = {
   label: string;
   name: string;
+  /** Override when the same field appears more than once on a page (ids must be unique). */
+  id?: string;
   type?: "text" | "email" | "password";
   autoComplete?: string;
   defaultValue?: string;
@@ -20,6 +22,7 @@ type TextFieldProps = {
 export function TextField({
   label,
   name,
+  id: idOverride,
   type = "text",
   autoComplete,
   defaultValue,
@@ -29,7 +32,7 @@ export function TextField({
   maxLength,
   endAdornment,
 }: TextFieldProps) {
-  const id = `field-${name}`;
+  const id = idOverride ?? `field-${name}`;
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined;

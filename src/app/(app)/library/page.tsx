@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { BookGrid } from "@/components/books/book-grid";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getUserTags } from "@/lib/books/extras";
 import { getLibrary } from "@/lib/books/library";
 import {
   LIBRARY_SORTS,
@@ -40,7 +41,7 @@ export default function LibraryPage({ searchParams }: PageProps<"/library">) {
 
 async function LibraryContent({ searchParams }: { searchParams: PageProps<"/library">["searchParams"] }) {
   const filters = parseLibraryFilters(await searchParams);
-  const all = await getLibrary();
+  const [all, tags] = await Promise.all([getLibrary(), getUserTags()]);
 
   if (all.length === 0) {
     return (
@@ -54,12 +55,12 @@ async function LibraryContent({ searchParams }: { searchParams: PageProps<"/libr
   }
 
   const items = filterAndSort(all, filters);
-  const filtered = Boolean(filters.status || filters.q);
+  const filtered = Boolean(filters.status || filters.q || filters.tag);
 
   return (
     <div className="space-y-6">
       <StatusTabs filters={filters} />
-      <SearchAndSort filters={filters} />
+      <SearchAndSort filters={filters} tags={tags} />
       <p className="text-sm text-muted" aria-live="polite">
         {filtered ? `${items.length} of ${all.length}` : all.length} {all.length === 1 ? "book" : "books"}
       </p>
@@ -101,7 +102,7 @@ function StatusTabs({ filters }: { filters: LibraryFilters }) {
 }
 
 // A plain GET form: works without JavaScript and puts the filters in the URL.
-function SearchAndSort({ filters }: { filters: LibraryFilters }) {
+function SearchAndSort({ filters, tags }: { filters: LibraryFilters; tags: { id: string; name: string }[] }) {
   return (
     <form action="/library" method="get" role="search" className="flex flex-col gap-3 sm:flex-row sm:items-end">
       {filters.status && <input type="hidden" name="status" value={filters.status} />}
@@ -119,6 +120,26 @@ function SearchAndSort({ filters }: { filters: LibraryFilters }) {
           className="mt-1.5 block w-full rounded-input border border-line bg-surface px-3.5 py-2.5 text-base text-ink shadow-sm hover:border-sage focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brown"
         />
       </div>
+      {tags.length > 0 && (
+        <div>
+          <label htmlFor="library-tag" className="block text-sm font-medium text-ink">
+            Tag
+          </label>
+          <select
+            id="library-tag"
+            name="tag"
+            defaultValue={filters.tag ?? ""}
+            className="mt-1.5 block w-full rounded-input border border-line bg-surface px-3.5 py-2.5 text-base text-ink shadow-sm hover:border-sage focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brown sm:w-44"
+          >
+            <option value="">All tags</option>
+            {tags.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <div>
         <label htmlFor="library-sort" className="block text-sm font-medium text-ink">
           Sort by
