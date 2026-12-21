@@ -47,7 +47,8 @@ Serif headings, sans body (next/font). Generous whitespace, soft borders, subtle
 Covers 2:3 with typographic placeholder. Mobile-first. Every list has empty/loading/error states.
 
 ## Out of scope (don't build unless I ask)
-Social features, Goodreads import, barcode scan, AI recommendations, purchasing, series, gamification, external sync, dark mode, PWA, Storage uploads.
+Social features, barcode scan, AI recommendations, purchasing, series, gamification, external sync, dark mode, PWA, Storage uploads.
+Planned for later, still not to be built until I ask: Lithium import (M14) and CSV import, e.g. Goodreads (M15), both after public launch. Design: docs/LITHIUM_IMPORT_PLAN.md.
 
 ## Commands
 npm run dev · npm run build · npm run lint

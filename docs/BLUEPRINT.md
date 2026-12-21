@@ -626,6 +626,17 @@ Each milestone = one or more Git branches, merged only when its test passes.
 - **Tasks:** create production Supabase project, run migrations, configure custom SMTP, auth redirect URLs, production env vars in Vercel, custom domain (optional), final device testing.
 - **Test:** full signup → add → journal → export flow on production, on phone and desktop.
 
+### M14 — Lithium import (after public launch)
+- **Objective:** a reader brings their Lithium library (export zip, optional `.libak` backup) into the app from a phone, with a review step before anything is saved.
+- **Scope:** browser-side parsing, Open Library matching, review table, per-book atomic import that merges duplicates, highlights as quotes, read-only bookmarks, progress as a percentage.
+- **Design and gate:** `docs/LITHIUM_IMPORT_PLAN.md`. Its section 12 and the corrections listed there must be accepted before M14.1 starts.
+- **Test:** re-importing the same files adds 0 rows; corrupt or unsupported files fail with a clear message and write nothing.
+
+### M15 — CSV import (later)
+- **Objective:** import a Goodreads or StoryGraph CSV through the same review screen as M14.
+- **Design:** `docs/LITHIUM_IMPORT_PLAN.md`, section 10.
+- **Test:** re-import adds 0 rows; titles, ISBNs, ratings and dates map correctly.
+
 ---
 
 ## 12. Recommended `CLAUDE.md`
@@ -686,8 +697,9 @@ Serif headings, sans body (next/font). Generous whitespace, soft borders, subtle
 Covers 2:3 with typographic placeholder. Mobile-first. Every list has empty/loading/error states.
 
 ## Out of scope (don't build unless I ask)
-Social features, Goodreads import, barcode scan, AI recommendations, purchasing,
+Social features, barcode scan, AI recommendations, purchasing,
 series, gamification, external sync, dark mode, PWA, Storage uploads.
+Planned for later, still not to be built until I ask: Lithium import (M14) and CSV import, e.g. Goodreads (M15), both after public launch. Design: docs/LITHIUM_IMPORT_PLAN.md.
 
 ## Commands
 npm run dev · npm run build · npm run lint
