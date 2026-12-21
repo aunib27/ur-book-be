@@ -71,7 +71,7 @@ async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]
         ← Library
       </Link>
 
-      <div className="grid gap-8 sm:grid-cols-[12rem_1fr] sm:gap-10">
+      <div className="grid gap-8 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-10">
         <BookCover title={book.title} author={author} coverUrl={book.cover_url} className="mx-auto w-40 sm:mx-0 sm:w-48" />
 
         <div className="min-w-0 space-y-6">
@@ -202,7 +202,7 @@ function DetailSkeleton() {
   return (
     <div role="status" aria-label="Loading book" className="space-y-8">
       <Skeleton className="h-4 w-20" />
-      <div className="grid gap-8 sm:grid-cols-[12rem_1fr]">
+      <div className="grid gap-8 sm:grid-cols-[12rem_minmax(0,1fr)]">
         <Skeleton className="mx-auto aspect-[2/3] w-40 sm:mx-0 sm:w-48" />
         <div className="space-y-3">
           <Skeleton className="h-10 w-3/4" />

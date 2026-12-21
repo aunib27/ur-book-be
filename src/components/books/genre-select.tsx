@@ -47,7 +47,7 @@ export function GenreSelect({
         value={value}
         disabled={pending}
         onChange={(e) => change(e.target.value)}
-        className="mt-1.5 block w-full rounded-input border border-line bg-surface px-3.5 py-2.5 text-base text-ink shadow-sm hover:border-sage focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brown disabled:opacity-70 sm:w-64"
+        className="mt-1.5 block w-full rounded-input border border-line bg-surface px-3.5 py-2.5 text-base text-ink shadow-sm hover:border-sage focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brown disabled:opacity-70 sm:w-64 sm:max-w-full"
       >
         <option value="">No genre</option>
         {genres.map((g) => (

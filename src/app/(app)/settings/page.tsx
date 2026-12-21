@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { logout } from "@/app/(app)/actions";
 import { FillGenres } from "@/components/settings/fill-genres";
 import { DeleteAccountForm } from "@/components/settings/delete-account-form";
 import { SettingsForm } from "@/components/settings/settings-form";
@@ -44,6 +45,15 @@ async function SettingsContent() {
       <section className="rounded-card border border-line bg-surface p-6 shadow-soft">
         <h2 className="text-sm font-medium text-muted">Signed in as</h2>
         <p className="mt-1 break-all font-medium">{user.email}</p>
+        {/* Also in the account menu and sidebar; kept here so it is always reachable. */}
+        <form action={logout} className="mt-4">
+          <button
+            type="submit"
+            className="min-h-11 rounded-input border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-sage focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown"
+          >
+            Log out
+          </button>
+        </form>
       </section>
       <section aria-labelledby="profile-heading" className="rounded-card border border-line bg-surface p-6 shadow-soft">
         <h2 id="profile-heading" className="sr-only">

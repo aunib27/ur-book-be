@@ -43,7 +43,7 @@ export function StatusChanger({ userBookId, status }: { userBookId: string; stat
         value={value}
         disabled={pending}
         onChange={(e) => change(e.target.value as ReadingStatus)}
-        className="mt-1.5 block w-full rounded-input border border-line bg-surface px-3.5 py-2.5 text-base text-ink shadow-sm hover:border-sage focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brown disabled:opacity-70 sm:w-64"
+        className="mt-1.5 block w-full rounded-input border border-line bg-surface px-3.5 py-2.5 text-base text-ink shadow-sm hover:border-sage focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brown disabled:opacity-70 sm:w-64 sm:max-w-full"
       >
         {READING_STATUSES.map((s) => (
           <option key={s} value={s}>

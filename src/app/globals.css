@@ -38,6 +38,14 @@
   --shadow-soft: 0 1px 3px rgb(46 42 37 / 0.06), 0 4px 12px rgb(46 42 37 / 0.04);
 }
 
+/* Browsers without the popover feature would show the account panel inline: hide it
+   (Log out is also in Settings). */
+@supports not selector(:popover-open) {
+  [popover] {
+    display: none;
+  }
+}
+
 body {
   background: var(--color-cream);
   color: var(--color-ink);
