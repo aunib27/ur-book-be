@@ -130,8 +130,8 @@ function ResultCard({ result }: { result: Result }) {
     <li className="flex gap-4 rounded-card border border-line bg-surface p-4 shadow-soft">
       <BookCover title={result.title} author={author} coverUrl={result.coverUrl} className="w-20 shrink-0 sm:w-24" />
       <div className="min-w-0 flex-1">
-        <h2 className="font-serif text-lg font-semibold leading-snug">{result.title}</h2>
-        {author && <p className="mt-0.5 text-sm text-ink">{author}</p>}
+        <h2 className="font-serif text-lg font-semibold leading-snug wrap-anywhere">{result.title}</h2>
+        {author && <p className="mt-0.5 text-sm text-ink wrap-anywhere">{author}</p>}
         {details && <p className="mt-0.5 text-sm text-muted">{details}</p>}
 
         <div className="mt-3">

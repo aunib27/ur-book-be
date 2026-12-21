@@ -25,12 +25,12 @@ export function CurrentlyReadingCard({ userBookId, currentPage, book }: Currentl
         <BookCover title={book.title} author={author} coverUrl={book.cover_url} />
       </Link>
       <div className="min-w-0 flex-1">
-        <h3 className="font-serif text-lg font-semibold leading-snug">
+        <h3 className="font-serif text-lg font-semibold leading-snug wrap-anywhere">
           <Link href={`/library/${userBookId}`} className="hover:underline">
             {book.title}
           </Link>
         </h3>
-        {author && <p className="mt-0.5 text-sm text-muted">{author}</p>}
+        {author && <p className="mt-0.5 text-sm text-muted wrap-anywhere">{author}</p>}
         <div className="mt-4">
           <ProgressForm userBookId={userBookId} currentPage={currentPage} pageCount={book.page_count} bookTitle={book.title} />
         </div>
