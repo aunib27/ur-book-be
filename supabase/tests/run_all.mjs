@@ -105,7 +105,7 @@ async function withTestUsers(secret, publishable, fn) {
   } finally {
     for (const u of created) {
       const r = await adminFetch(secret, "DELETE", `users/${u.id}`);
-      if (r.status >= 300) {
+      if (r.status >= 300 && r.status !== 404) {   // 404 = already gone (the API test deletes B on purpose)
         fail(`could not delete temporary test user ${u.id} (HTTP ${r.status}); delete it in Dashboard > Authentication > Users`);
       }
     }

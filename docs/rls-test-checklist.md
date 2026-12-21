@@ -18,7 +18,7 @@ It tests the **linked hosted project** (currently `ur-book-be-dev`) in three lay
 
 | Layer | What runs | What it proves |
 |---|---|---|
-| 1. SQL | `supabase/tests/rls_isolation.sql`, sent through the Supabase CLI | Policies, grants, constraints, triggers and cascades behave correctly (about 110 checks). It creates fake users and rows inside one function call and rolls everything back, so it leaves nothing behind. |
+| 1. SQL | `supabase/tests/rls_isolation.sql`, sent through the Supabase CLI | Policies, grants, constraints, triggers and cascades behave correctly (about 118 checks). It creates fake users and rows inside one function call and rolls everything back, so it leaves nothing behind. |
 | 2. API | `supabase/tests/rls_api_test.mjs`, run as two temporary real users | The same isolation holds through the real REST API with real logins: B cannot read, change, delete or forge anything of A's, and anonymous visitors get nothing. |
 | 3. Advisor | Supabase's built-in security linter | No ERROR-level findings. Warnings are listed for you to read. |
 
@@ -28,9 +28,13 @@ Exit codes: `0` all passed, `1` a check failed, `2` could not get keys (run `npx
 
 To check only that the temporary-user machinery works: `npm run test:db -- --check-auth`.
 
-### Known benign advisor warning
+### Known benign advisor warnings
 
 Supabase's own "automatically enable RLS" trigger function `public.rls_auto_enable()` is flagged as executable by `anon` and `authenticated`. It is a platform-created event-trigger function (it cannot be called through the API) and it enables RLS on new tables, which is what we want. It is not part of our migrations and is left alone.
+
+`public.delete_own_account()` is also listed as executable by `authenticated`. That is intentional: it is the account-deletion function (migration 3). It takes no arguments, deletes only `auth.uid()`, and `anon`/public cannot execute it. The tests below pin all of that down, so any change to its grants or body fails the run.
+
+The advisor also lists "Leaked Password Protection Disabled". That is a Supabase Auth dashboard setting (Auth > Passwords), not part of the schema; Supabase offers it on paid plans, so check the dashboard before launch.
 
 ## What the tests check
 
@@ -48,6 +52,10 @@ Supabase's own "automatically enable RLS" trigger function `public.rls_auto_enab
 | Signup with an 80-character name and a bogus timezone | profile still created (name cut to 50, timezone UTC) |
 | `updated_at` | set by the trigger, client value ignored |
 | Deleting a user | zero rows left for that user; shared Open Library books and other users untouched |
+| `delete_own_account()`: anonymous caller, or a token with no user id | refused; nobody deleted |
+| `delete_own_account()`: grants and definition | SECURITY DEFINER, empty `search_path`, no arguments, executable by `authenticated` only (not `anon`, not PUBLIC) |
+| `delete_own_account()` through the API: B passes `{"user_id": A}` | rejected (the function accepts no user id) |
+| `delete_own_account()`: a signed-in user calls it | their account and every row they own are gone; shared Open Library books and other users untouched; they can no longer log in |
 | Every public table | RLS on; `anon` holds no privileges |
 
 ## Manual fallbacks (only if the runner can't be used)

@@ -324,6 +324,45 @@ begin
       (select count(*) from public.user_books where user_id = ub) = 1
       and (select count(*) from public.tags where user_id = ub) >= 1);
 
+    ------------------------------------------------ delete_own_account() (migration 3)
+    perform pg_temp.as_anon();
+    e := pg_temp.err('select public.delete_own_account()');
+    res := pg_temp.chk(res, 'delete_own_account: anonymous cannot call it', e ilike '%permission denied%', e);
+
+    perform pg_temp.as_admin();
+    perform set_config('request.jwt.claims', '{"role":"authenticated"}', true);   -- signed in, but no user id
+    set local role authenticated;
+    e := pg_temp.err('select public.delete_own_account()');
+    res := pg_temp.chk(res, 'delete_own_account: refuses a token without a user id', e ilike '%must be signed in%', e);
+    perform pg_temp.as_admin();
+    res := pg_temp.chk(res, 'delete_own_account: those refused calls deleted nobody',
+      (select count(*) from auth.users where id = ub) = 1);
+
+    res := pg_temp.chk(res, 'delete_own_account: SECURITY DEFINER, empty search_path, no arguments',
+      exists (select 1 from pg_proc p where p.oid = 'public.delete_own_account()'::regprocedure
+              and p.prosecdef and p.proconfig @> array['search_path=""'] and p.pronargs = 0));
+    res := pg_temp.chk(res, 'delete_own_account: only authenticated may execute (not anon, not public)',
+      has_function_privilege('authenticated', 'public.delete_own_account()', 'execute')
+      and not has_function_privilege('anon', 'public.delete_own_account()', 'execute')
+      and not exists (select 1 from pg_proc p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) x
+                      where p.oid = 'public.delete_own_account()'::regprocedure and x.grantee = 0));
+
+    perform pg_temp.as_user(ub);
+    e := pg_temp.err('select public.delete_own_account()');
+    res := pg_temp.chk(res, 'delete_own_account: a signed-in user can delete their own account', e is null, e);
+    perform pg_temp.as_admin();
+    res := pg_temp.chk(res, 'delete_own_account: that leaves zero rows owned by B',
+      (select (select count(*) from auth.users where id = ub)
+            + (select count(*) from public.profiles where id = ub)
+            + (select count(*) from public.user_books where user_id = ub)
+            + (select count(*) from public.reading_logs where user_id = ub)
+            + (select count(*) from public.quotes where user_id = ub)
+            + (select count(*) from public.tags where user_id = ub)
+            + (select count(*) from public.user_book_tags where user_id = ub)
+            + (select count(*) from public.books where created_by = ub)) = 0);
+    res := pg_temp.chk(res, 'delete_own_account: the shared Open Library book is still there',
+      (select count(*) from public.books where id = b_ol) = 1);
+
     ------------------------------------------------ structure
     res := pg_temp.chk(res, 'RLS enabled on all 8 public tables',
       (select count(*) from pg_class c join pg_namespace s on s.oid = c.relnamespace

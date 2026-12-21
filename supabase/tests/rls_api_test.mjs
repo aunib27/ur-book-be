@@ -176,6 +176,28 @@ try {
   }
   r = await api(null, "POST", "tags", { name: "x" });
   check("anonymous cannot insert", isRejected(r), msg(r));
+
+  // ---- account deletion (delete_own_account) ------------------------------------
+  r = await api(null, "POST", "rpc/delete_own_account", {});
+  check("anonymous cannot call delete_own_account", isRejected(r), msg(r));
+  r = await api(B.token, "POST", "rpc/delete_own_account", { user_id: A.id });
+  check("delete_own_account accepts no user id (cannot be aimed at A)", isRejected(r), msg(r));
+  r = await api(A.token, "GET", "profiles?select=id");
+  check("A still exists after those attempts", r.status === 200 && r.data.length === 1 && r.data[0].id === A.id, msg(r));
+
+  // B (who owns nothing the tests need any more) deletes their own account for real.
+  r = await api(B.token, "POST", "rpc/delete_own_account", {});
+  check("B can delete their own account", r.status < 300, msg(r));
+  const relogin = await fetch(`${URL_BASE}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: { apikey: API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ email: env("TEST_USER_B_EMAIL"), password: env("TEST_USER_B_PASSWORD") }),
+  });
+  check("B can no longer log in", relogin.status >= 400, `HTTP ${relogin.status}`);
+  r = await api(A.token, "GET", `profiles?select=id`);
+  check("A is unaffected by B's deletion", r.status === 200 && r.data.length === 1 && r.data[0].id === A.id, msg(r));
+  r = await api(A.token, "GET", `user_books?id=eq.${userBookId}&select=id`);
+  check("A's data is still intact after B's deletion", r.status === 200 && r.data.length === 1, msg(r));
 } catch (e) {
   failed++;
   console.log(`FAIL  test run aborted: ${e.message}`);
