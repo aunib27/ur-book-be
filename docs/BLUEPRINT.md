@@ -1,4 +1,4 @@
-# Ur_book_Be — Project Blueprint (v1.0)
+# Ur Book Be — Project Blueprint (v1.0)
 
 > Public, multi-user digital reading journal and book-tracking web app.
 > Status: **Planning approved draft.** No code has been written yet.
@@ -30,7 +30,7 @@
 
 ## 1. Product Vision
 
-**Ur_book_Be** is a warm, private space where readers can:
+**Ur Book Be** is a warm, private space where readers can:
 
 - keep a personal digital library,
 - track what they are reading, have read, want to read, or did not finish,
@@ -633,7 +633,7 @@ Each milestone = one or more Git branches, merged only when its test passes.
 Keep it short. Claude Code reads it at the start of every session. Detailed specs stay in `docs/BLUEPRINT.md`.
 
 ```markdown
-# Ur_book_Be — Instructions for Claude
+# Ur Book Be — Instructions for Claude
 
 ## What this is
 Private, multi-user reading journal & book tracker. Full spec: docs/BLUEPRINT.md.

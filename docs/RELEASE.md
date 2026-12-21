@@ -1,6 +1,6 @@
 # Release runbook (M13)
 
-Everything needed to put Ur_book_Be on the internet for real users. The code is
+Everything needed to put Ur Book Be on the internet for real users. The code is
 ready (M1 to M12); these are the steps that need accounts, dashboards and your
 decisions. Do them in order. Items marked **YOU** can't be done from the code.
 

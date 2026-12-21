@@ -1,4 +1,4 @@
-# Ur_book_Be — Instructions for Claude
+# Ur Book Be — Instructions for Claude
 
 ## What this is
 Private, multi-user reading journal & book tracker. Full spec: docs/BLUEPRINT.md.

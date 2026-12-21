@@ -20,7 +20,7 @@ const notoBengali = Noto_Sans_Bengali({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Ur_book_Be", template: "%s · Ur_book_Be" },
+  title: { default: "Ur Book Be", template: "%s · Ur Book Be" },
   description: "A warm, private reading journal and book tracker.",
 };
 

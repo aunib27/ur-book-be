@@ -18,7 +18,7 @@ const get = (path, init = {}) => fetch(base + path, { redirect: "manual", ...ini
 console.log(`Smoke test against ${base}\n`);
 
 // 1. Public pages load.
-for (const [path, text] of [["/", "Ur_book_Be"], ["/login", "Log in"], ["/signup", "reading journal"], ["/forgot-password", "password"], ["/privacy", "What we store"], ["/terms", "Terms of use"]]) {
+for (const [path, text] of [["/", "Ur Book Be"], ["/login", "Log in"], ["/signup", "reading journal"], ["/forgot-password", "password"], ["/privacy", "What we store"], ["/terms", "Terms of use"]]) {
   const r = await get(path);
   const html = await r.text();
   check(`${path} loads (200) and looks right`, r.status === 200 && html.includes(text), `HTTP ${r.status}`);

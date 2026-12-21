@@ -11,7 +11,7 @@ const TIMEOUT_MS = 8000;
 
 function userAgent() {
   const contact = process.env.OPENLIBRARY_CONTACT_EMAIL;
-  return `Ur_book_Be/0.1 (personal reading journal${contact ? `; contact: ${contact}` : ""})`;
+  return `UrBookBe/0.1 (personal reading journal${contact ? `; contact: ${contact}` : ""})`;
 }
 
 /** GETs a JSON document from Open Library. `path` must start with "/". */

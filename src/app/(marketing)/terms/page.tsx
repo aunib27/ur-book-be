@@ -7,11 +7,11 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of use"
-      intro="These are the simple ground rules for using Ur_book_Be. By creating an account you agree to them."
+      intro="These are the simple ground rules for using Ur Book Be. By creating an account you agree to them."
     >
       <LegalSection title="The service">
         <p>
-          Ur_book_Be is a free, private reading journal and book tracker. It is provided as it is, during an early
+          Ur Book Be is a free, private reading journal and book tracker. It is provided as it is, during an early
           period, so features may change and it may sometimes be unavailable.
         </p>
       </LegalSection>

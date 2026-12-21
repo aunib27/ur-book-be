@@ -7,7 +7,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy"
-      intro="Ur_book_Be is a private reading journal. Your library, notes and quotes are for you alone: nobody else can see them, and we do not sell or share them."
+      intro="Ur Book Be is a private reading journal. Your library, notes and quotes are for you alone: nobody else can see them, and we do not sell or share them."
     >
       <LegalSection title="What we store">
         <ul className="list-disc space-y-1 pl-6">

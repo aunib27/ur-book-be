@@ -1,4 +1,4 @@
-# Ur_book_Be
+# Ur Book Be
 
 A private, multi-user reading journal and book tracker. Full spec: [docs/BLUEPRINT.md](docs/BLUEPRINT.md).
 
