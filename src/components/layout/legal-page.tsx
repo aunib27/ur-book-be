@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Logo } from "@/components/ui/logo";
 import { CONTACT_EMAIL, LEGAL_UPDATED } from "@/lib/site-info";
 
 // Shared frame for the public Privacy and Terms pages: wordmark, a readable
@@ -9,9 +10,10 @@ export function LegalPage({ title, intro, children }: { title: string; intro: st
     <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-12">
       <Link
         href="/"
-        className="font-serif text-2xl font-semibold tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brown"
+        aria-label="Ur Book Be, home"
+        className="text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brown"
       >
-        Ur_book_Be
+        <Logo className="h-9 w-auto" />
       </Link>
       <h1 className="mt-8 font-serif text-4xl font-semibold tracking-tight">{title}</h1>
       <p className="mt-2 text-sm text-muted">Last updated {LEGAL_UPDATED}</p>
