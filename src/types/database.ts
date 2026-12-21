@@ -373,6 +373,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      delete_own_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       is_valid_timezone: { Args: { tz: string }; Returns: boolean }
     }
     Enums: {

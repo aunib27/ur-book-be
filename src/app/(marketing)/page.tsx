@@ -1,9 +1,25 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { Alert } from "@/components/ui/alert";
 
-export default function LandingPage() {
+// Shown after account deletion (the action redirects to /?account=deleted).
+async function DeletedNotice({ searchParams }: { searchParams: Promise<{ account?: string }> }) {
+  const { account } = await searchParams;
+  if (account !== "deleted") return null;
+  return (
+    <div className="mb-8 text-left">
+      <Alert variant="success">Your account and all its data have been deleted.</Alert>
+    </div>
+  );
+}
+
+export default function LandingPage({ searchParams }: { searchParams: Promise<{ account?: string }> }) {
   return (
     <main className="flex flex-1 flex-col items-center justify-center px-6 py-20 text-center">
       <div className="w-full max-w-md">
+        <Suspense fallback={null}>
+          <DeletedNotice searchParams={searchParams} />
+        </Suspense>
         <h1 className="font-serif text-5xl font-semibold tracking-tight">
           Ur_book_Be
         </h1>

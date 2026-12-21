@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { DeleteAccountForm } from "@/components/settings/delete-account-form";
 import { SettingsForm } from "@/components/settings/settings-form";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TagManager } from "@/components/settings/tag-manager";
@@ -50,6 +51,15 @@ async function SettingsContent() {
         </h2>
         <p className="mt-1 mb-4 text-sm text-muted">Deleting a tag removes the label only; your books stay.</p>
         <TagManager tags={tags} />
+      </section>
+      <section aria-labelledby="danger-heading" className="rounded-card border border-danger/30 bg-surface p-6 shadow-soft">
+        <h2 id="danger-heading" className="font-serif text-xl font-semibold text-danger">
+          Delete account
+        </h2>
+        <p className="mt-1 mb-4 text-sm text-muted">
+          Removes your account and everything in it. Shared catalogue entries from Open Library contain no personal data and stay.
+        </p>
+        <DeleteAccountForm />
       </section>
     </>
   );
