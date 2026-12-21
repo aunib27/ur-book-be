@@ -39,7 +39,7 @@ async function StatsContent({ searchParams }: { searchParams: PageProps<"/statis
       <div className="rounded-card border border-dashed border-line bg-surface px-6 py-12 text-center">
         <h2 className="font-serif text-2xl font-semibold">No statistics yet</h2>
         <p className="mx-auto mt-2 max-w-md text-muted">
-          Mark a book as Read and your numbers will appear here: books per month and year, pages, ratings and more.
+          Mark a book as Read and your numbers will appear here: books per month and year, pages and more.
         </p>
         <Link href="/library" className="mt-4 inline-block font-medium text-brown underline underline-offset-4 hover:text-ink">
           Go to your library
@@ -55,17 +55,12 @@ async function StatsContent({ searchParams }: { searchParams: PageProps<"/statis
 
   return (
     <div className="space-y-8">
-      <section aria-label="Totals" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <section aria-label="Totals" className="grid grid-cols-2 gap-4 lg:grid-cols-3">
         <Stat label="Books read" value={String(summary.totalBooks)} note="all time" />
         <Stat
           label="Pages read"
           value={summary.totalPages.toLocaleString("en-GB")}
           note={`based on ${summary.booksWithPages} of ${summary.totalBooks} ${summary.totalBooks === 1 ? "book" : "books"} with page counts`}
-        />
-        <Stat
-          label="Average rating"
-          value={summary.averageRating === null ? "–" : `${summary.averageRating} ★`}
-          note={summary.ratedBooks === 0 ? "no ratings yet" : `from ${summary.ratedBooks} rated ${summary.ratedBooks === 1 ? "book" : "books"}`}
         />
         <Stat
           label="Longest book"

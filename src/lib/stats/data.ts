@@ -38,7 +38,7 @@ export const getStatistics = cache(async (requestedYear: number | null, requeste
   const [booksResult, logsResult, genres] = await Promise.all([
     supabase
       .from("user_books")
-      .select("finished_at, rating, genre_id, page_count_override, book:books(title, page_count)")
+      .select("finished_at, genre_id, page_count_override, book:books(title, page_count)")
       .eq("user_id", user.id)
       .eq("status", "read")
       .limit(5000),

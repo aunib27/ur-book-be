@@ -9,7 +9,6 @@
 
 export type StatBook = {
   finished_at: string | null; // "YYYY-MM-DD" in the user's own calendar
-  rating: number | null;
   genre_id: number | null;
   book: { title: string; page_count: number | null };
 };
@@ -21,22 +20,17 @@ export type Summary = {
   totalPages: number;
   /** How many of the books have a page count (what totalPages is based on). */
   booksWithPages: number;
-  averageRating: number | null;
-  ratedBooks: number;
   longest: { title: string; pages: number } | null;
 };
 
 /** All-time numbers over a user's read books. */
 export function summarize(books: StatBook[]): Summary {
   const withPages = books.filter((b) => b.book.page_count);
-  const rated = books.filter((b) => b.rating !== null);
   const longest = withPages.reduce<StatBook | null>((best, b) => (!best || b.book.page_count! > best.book.page_count! ? b : best), null);
   return {
     totalBooks: books.length,
     totalPages: withPages.reduce((sum, b) => sum + b.book.page_count!, 0),
     booksWithPages: withPages.length,
-    averageRating: rated.length ? Math.round((rated.reduce((s, b) => s + b.rating!, 0) / rated.length) * 10) / 10 : null,
-    ratedBooks: rated.length,
     longest: longest ? { title: longest.book.title, pages: longest.book.page_count! } : null,
   };
 }

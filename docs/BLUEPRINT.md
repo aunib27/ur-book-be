@@ -106,7 +106,7 @@ The original MVP was large for a solo starter. Work is re-ordered so there is a 
 - Personal tags
 - Genre (user-chosen)
 - Bookshelf page (cover grid of read books; filter by year, genre, rating)
-- Statistics page: total books, books per month, books per year, total pages, average rating, top genres, longest book, annual goal progress, monthly activity calendar
+- Statistics page: total books, books per month, books per year, total pages, top genres, longest book, annual goal progress, monthly activity calendar
 - Annual reading goal (profile setting + dashboard widget)
 - Recently finished on dashboard
 - CSV export
