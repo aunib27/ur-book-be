@@ -14,6 +14,18 @@ export default function SignupPage() {
         <SignupForm />
       </div>
 
+      <p className="mt-4 text-center text-xs text-muted">
+        By signing up you agree to our{" "}
+        <Link href="/terms" className="underline underline-offset-4 hover:text-ink">
+          Terms
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" className="underline underline-offset-4 hover:text-ink">
+          Privacy policy
+        </Link>
+        .
+      </p>
+
       <p className="mt-6 text-center text-sm text-muted">
         Already have an account?{" "}
         <Link href="/login" className="font-medium text-brown underline underline-offset-4 hover:text-ink">

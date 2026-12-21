@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { DeleteAccountForm } from "@/components/settings/delete-account-form";
 import { SettingsForm } from "@/components/settings/settings-form";
@@ -68,6 +69,17 @@ async function SettingsContent() {
           Download CSV
         </a>
       </section>
+      <p className="text-sm text-muted">
+        Read our{" "}
+        <Link href="/privacy" className="text-brown underline underline-offset-4 hover:text-ink">
+          Privacy
+        </Link>{" "}
+        and{" "}
+        <Link href="/terms" className="text-brown underline underline-offset-4 hover:text-ink">
+          Terms
+        </Link>
+        .
+      </p>
       <section aria-labelledby="danger-heading" className="rounded-card border border-danger/30 bg-surface p-6 shadow-soft">
         <h2 id="danger-heading" className="font-serif text-xl font-semibold text-danger">
           Delete account
