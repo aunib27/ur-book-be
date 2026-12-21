@@ -52,6 +52,22 @@ async function SettingsContent() {
         <p className="mt-1 mb-4 text-sm text-muted">Deleting a tag removes the label only; your books stay.</p>
         <TagManager tags={tags} />
       </section>
+      <section aria-labelledby="export-heading" className="rounded-card border border-line bg-surface p-6 shadow-soft">
+        <h2 id="export-heading" className="font-serif text-xl font-semibold">
+          Export your data
+        </h2>
+        <p className="mt-1 mb-4 text-sm text-muted">
+          Download your whole library (ratings, reviews, dates, tags and quotes) as a CSV file that opens in Excel or Google Sheets.
+        </p>
+        {/* A plain link: the browser downloads the file; no client code needed. */}
+        <a
+          href="/api/export"
+          download
+          className="inline-block rounded-input border border-line px-4 py-2 text-sm font-semibold hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown"
+        >
+          Download CSV
+        </a>
+      </section>
       <section aria-labelledby="danger-heading" className="rounded-card border border-danger/30 bg-surface p-6 shadow-soft">
         <h2 id="danger-heading" className="font-serif text-xl font-semibold text-danger">
           Delete account
