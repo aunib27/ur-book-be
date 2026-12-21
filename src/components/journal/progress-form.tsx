@@ -1,16 +1,25 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import { updateProgress } from "@/app/(app)/journal/actions";
 import { Alert } from "@/components/ui/alert";
 import { initialFormState } from "@/lib/auth/form-state";
 
-type ProgressFormProps = { userBookId: string; currentPage: number; pageCount: number | null };
+type ProgressFormProps = {
+  userBookId: string;
+  currentPage: number;
+  pageCount: number | null;
+  /** Read out by screen readers after the label, to tell several forms on one page apart. */
+  bookTitle?: string;
+};
 
 // "I'm on page ___": the quick progress update (also reused by the dashboard in M8).
-export function ProgressForm({ userBookId, currentPage, pageCount }: ProgressFormProps) {
+export function ProgressForm({ userBookId, currentPage, pageCount, bookTitle }: ProgressFormProps) {
   const [state, formAction, pending] = useActionState(updateProgress, initialFormState);
   const [page, setPage] = useState(String(currentPage));
+  // Unique ids, because the dashboard shows one of these forms per book.
+  const fieldId = useId();
+  const errorId = `${fieldId}-error`;
 
   // Follow the saved page when it changes (see JournalForm for why this pattern).
   const [seenPage, setSeenPage] = useState(currentPage);
@@ -34,7 +43,7 @@ export function ProgressForm({ userBookId, currentPage, pageCount }: ProgressFor
           </div>
           <div
             role="progressbar"
-            aria-label="Reading progress"
+            aria-label={`Reading progress: ${percent}%`}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent}
@@ -52,18 +61,19 @@ export function ProgressForm({ userBookId, currentPage, pageCount }: ProgressFor
 
       <div className="flex items-end gap-3">
         <div className="flex-1 sm:max-w-48">
-          <label htmlFor="field-page" className="block text-sm font-medium text-ink">
+          <label htmlFor={fieldId} className="block text-sm font-medium text-ink">
             I&apos;m on page
+            {bookTitle && <span className="sr-only"> in {bookTitle}</span>}
           </label>
           <input
-            id="field-page"
+            id={fieldId}
             name="page"
             inputMode="numeric"
             autoComplete="off"
             value={page}
             onChange={(e) => setPage(e.target.value)}
             aria-invalid={error ? true : undefined}
-            aria-describedby={error ? "field-page-error" : undefined}
+            aria-describedby={error ? errorId : undefined}
             className={`mt-1.5 block w-full rounded-input border bg-surface px-3.5 py-2.5 text-base text-ink shadow-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brown ${
               error ? "border-danger" : "border-line hover:border-sage"
             }`}
@@ -78,7 +88,7 @@ export function ProgressForm({ userBookId, currentPage, pageCount }: ProgressFor
         </button>
       </div>
       {error && (
-        <p id="field-page-error" className="text-sm text-danger">
+        <p id={errorId} className="text-sm text-danger">
           {error}
         </p>
       )}
