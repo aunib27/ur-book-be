@@ -7,6 +7,7 @@ import { initialFormState } from "@/lib/auth/form-state";
 import { Alert } from "@/components/ui/alert";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { TextField } from "@/components/ui/text-field";
+import { FocusFirstError } from "@/components/ui/focus-first-error";
 
 export function ForgotPasswordForm() {
   const [state, formAction, pending] = useActionState(forgotPassword, initialFormState);
@@ -30,6 +31,7 @@ export function ForgotPasswordForm() {
 
   return (
     <form action={formAction} noValidate className="space-y-5">
+      <FocusFirstError state={state} />
       {state.message && <Alert variant="error">{state.message}</Alert>}
       <TextField
         label="Email"

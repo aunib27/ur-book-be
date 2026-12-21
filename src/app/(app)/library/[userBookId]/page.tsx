@@ -60,7 +60,7 @@ async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]
 
   return (
     <div className="space-y-10">
-      <Link href="/library" className="text-sm text-muted underline-offset-4 hover:underline">
+      <Link href="/library" className="inline-block py-1.5 text-sm text-muted underline-offset-4 hover:underline">
         ← Library
       </Link>
 
@@ -93,7 +93,7 @@ async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
             <Link
               href={`/library/${entry.id}/edit`}
-              className="font-medium text-brown underline underline-offset-4 hover:text-ink"
+              className="inline-block py-1.5 font-medium text-brown underline underline-offset-4 hover:text-ink"
             >
               Edit details
             </Link>

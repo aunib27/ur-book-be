@@ -9,6 +9,7 @@ import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
 import { initialFormState } from "@/lib/auth/form-state";
 import { READING_STATUSES, STATUS_LABELS } from "@/lib/books/status";
+import { FocusFirstError } from "@/components/ui/focus-first-error";
 
 export type BookFormDefaults = {
   title?: string;
@@ -60,6 +61,7 @@ function BookFormInner(props: BookFormProps & { onAddAnother: () => void }) {
 
   return (
     <form action={formAction} noValidate className="space-y-5">
+      <FocusFirstError state={state} />
       {state.status === "error" && state.message && <Alert variant="error">{state.message}</Alert>}
       {!isAdd && state.status === "success" && (
         <Alert variant="success">

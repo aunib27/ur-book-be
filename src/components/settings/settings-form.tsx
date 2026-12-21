@@ -6,6 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { TextField } from "@/components/ui/text-field";
 import { initialFormState } from "@/lib/auth/form-state";
+import { FocusFirstError } from "@/components/ui/focus-first-error";
 
 type SettingsFormProps = { displayName: string; yearlyGoal: string; timezone: string; timezones: string[] };
 
@@ -27,6 +28,7 @@ export function SettingsForm({ displayName, yearlyGoal, timezone, timezones }: S
 
   return (
     <form action={formAction} noValidate className="space-y-6">
+      <FocusFirstError state={state} />
       {state.status === "error" && state.message && <Alert variant="error">{state.message}</Alert>}
       {state.status === "success" && <Alert variant="success">{state.message}</Alert>}
 
@@ -78,7 +80,7 @@ export function SettingsForm({ displayName, yearlyGoal, timezone, timezones }: S
           <button
             type="button"
             onClick={() => setZone(deviceZone)}
-            className="mt-2 text-sm font-medium text-brown underline underline-offset-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown"
+            className="mt-1 inline-block py-1.5 text-sm font-medium text-brown underline underline-offset-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown"
           >
             Use this device&apos;s timezone ({deviceZone.replaceAll("_", " ")})
           </button>

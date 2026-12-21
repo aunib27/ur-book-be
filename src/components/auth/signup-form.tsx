@@ -8,6 +8,7 @@ import { Alert } from "@/components/ui/alert";
 import { PasswordField } from "@/components/ui/password-field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { TextField } from "@/components/ui/text-field";
+import { FocusFirstError } from "@/components/ui/focus-first-error";
 
 export function SignupForm() {
   const [state, formAction, pending] = useActionState(signup, initialFormState);
@@ -44,6 +45,7 @@ export function SignupForm() {
 
   return (
     <form action={formAction} noValidate className="space-y-5">
+      <FocusFirstError state={state} />
       {state.message && <Alert variant="error">{state.message}</Alert>}
       <input ref={timezoneInput} type="hidden" name="timezone" defaultValue="UTC" />
 

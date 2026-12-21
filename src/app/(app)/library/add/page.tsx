@@ -10,7 +10,7 @@ export default function AddBookPage() {
   return (
     <div className="space-y-8">
       <div>
-        <Link href="/home" className="text-sm text-muted underline-offset-4 hover:underline">
+        <Link href="/home" className="inline-block py-1.5 text-sm text-muted underline-offset-4 hover:underline">
           ← Home
         </Link>
         <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight">Add a book</h1>

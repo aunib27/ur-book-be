@@ -15,7 +15,7 @@ export async function AppHeader() {
       <AppNav variant="bottom" />
       <div className="flex items-center gap-3">
         {who && (
-          <span className="hidden max-w-[16rem] truncate text-sm text-muted sm:inline" title={user.email ?? undefined}>
+          <span className="hidden max-w-[14rem] truncate text-sm text-muted lg:inline" title={user.email ?? undefined}>
             {who}
           </span>
         )}

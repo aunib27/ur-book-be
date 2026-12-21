@@ -4,6 +4,7 @@ import { useActionState, useId, useState } from "react";
 import { updateProgress } from "@/app/(app)/journal/actions";
 import { Alert } from "@/components/ui/alert";
 import { initialFormState } from "@/lib/auth/form-state";
+import { FocusFirstError } from "@/components/ui/focus-first-error";
 
 type ProgressFormProps = {
   userBookId: string;
@@ -33,6 +34,7 @@ export function ProgressForm({ userBookId, currentPage, pageCount, bookTitle }: 
 
   return (
     <form action={formAction} noValidate className="space-y-4">
+      <FocusFirstError state={state} />
       {percent !== null && (
         <div>
           <div className="flex justify-between text-sm text-muted">

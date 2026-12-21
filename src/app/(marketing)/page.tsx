@@ -54,10 +54,10 @@ export default function LandingPage({ searchParams }: { searchParams: Promise<{ 
         </div>
 
         <nav aria-label="Legal" className="mt-12 flex justify-center gap-6 text-sm">
-          <Link href="/privacy" className="text-brown underline underline-offset-4 hover:text-ink">
+          <Link href="/privacy" className="inline-block py-1.5 text-brown underline underline-offset-4 hover:text-ink">
             Privacy
           </Link>
-          <Link href="/terms" className="text-brown underline underline-offset-4 hover:text-ink">
+          <Link href="/terms" className="inline-block py-1.5 text-brown underline underline-offset-4 hover:text-ink">
             Terms
           </Link>
         </nav>

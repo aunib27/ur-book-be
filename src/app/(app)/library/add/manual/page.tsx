@@ -11,7 +11,7 @@ export default function ManualAddPage({ searchParams }: PageProps<"/library/add/
   return (
     <div className="max-w-xl space-y-8">
       <div>
-        <Link href="/library/add" className="text-sm text-muted underline-offset-4 hover:underline">
+        <Link href="/library/add" className="inline-block py-1.5 text-sm text-muted underline-offset-4 hover:underline">
           ← Search Open Library
         </Link>
         <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight">Add a book by hand</h1>

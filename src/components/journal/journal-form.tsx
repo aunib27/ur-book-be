@@ -8,6 +8,7 @@ import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
 import { initialFormState } from "@/lib/auth/form-state";
 import { StarRating } from "./star-rating";
+import { FocusFirstError } from "@/components/ui/focus-first-error";
 
 type JournalFormProps = {
   userBookId: string;
@@ -50,6 +51,7 @@ export function JournalForm(props: JournalFormProps) {
 
   return (
     <form action={formAction} noValidate className="space-y-5">
+      <FocusFirstError state={state} />
       {state.status === "error" && state.message && <Alert variant="error">{state.message}</Alert>}
       {state.status === "success" && <Alert variant="success">{state.message}</Alert>}
       <input type="hidden" name="userBookId" value={props.userBookId} />

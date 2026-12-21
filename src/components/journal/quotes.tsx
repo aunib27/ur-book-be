@@ -7,6 +7,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
 import { initialFormState } from "@/lib/auth/form-state";
+import { FocusFirstError } from "@/components/ui/focus-first-error";
 
 export type QuoteData = { id: string; quote_text: string; page_number: number | null; note: string | null };
 
@@ -66,6 +67,7 @@ function AddQuoteFormInner({ userBookId, onSaved }: { userBookId: string; onSave
 
   return (
     <form action={formAction} noValidate className="space-y-4 rounded-card border border-line bg-cream p-4">
+      <FocusFirstError state={state} />
       <h3 className="font-serif text-lg font-semibold">Add a quote</h3>
       {state.status === "error" && state.message && <Alert variant="error">{state.message}</Alert>}
       <input type="hidden" name="userBookId" value={userBookId} />
@@ -190,6 +192,7 @@ function EditQuote({ quote, onDone }: { quote: QuoteData; onDone: () => void }) 
 
   return (
     <form action={formAction} noValidate className="space-y-4 rounded-card border border-sage bg-cream p-4">
+      <FocusFirstError state={state} />
       {state.status === "error" && state.message && <Alert variant="error">{state.message}</Alert>}
       <input type="hidden" name="quoteId" value={quote.id} />
       <QuoteFields values={state.values ?? defaults} errors={state.fieldErrors} idPrefix={`q-${quote.id}`} requiredText />

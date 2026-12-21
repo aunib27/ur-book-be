@@ -5,6 +5,7 @@ import { deleteAccount } from "@/app/(app)/settings/account-actions";
 import { Alert } from "@/components/ui/alert";
 import { initialFormState } from "@/lib/auth/form-state";
 import { DELETE_CONFIRM_WORD } from "@/lib/validation/account";
+import { FocusFirstError } from "@/components/ui/focus-first-error";
 
 // Settings > Danger zone. Two steps: press "Delete my account", then type
 // DELETE and confirm. Nothing is removed until the second step succeeds.
@@ -27,6 +28,7 @@ export function DeleteAccountForm() {
 
   return (
     <form action={action} noValidate className="space-y-4">
+      <FocusFirstError state={state} />
       {state.status === "error" && state.message ? <Alert variant="error">{state.message}</Alert> : null}
       <p className="text-sm leading-6">
         This permanently deletes your profile, library, reading logs, quotes, tags and any books you added by hand. It
