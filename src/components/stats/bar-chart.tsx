@@ -27,7 +27,7 @@ export function BarChart({
     <figure>
       <div aria-hidden="true" style={{ height }} className="w-full text-sm">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 600, height }}>
-          <RechartsBarChart data={data} layout={horizontal ? "vertical" : "horizontal"} margin={{ top: 8, right: 16, bottom: 0, left: horizontal ? 8 : -16 }}>
+          <RechartsBarChart accessibilityLayer={false} data={data} layout={horizontal ? "vertical" : "horizontal"} margin={{ top: 8, right: 16, bottom: 0, left: horizontal ? 8 : -16 }}>
             <CartesianGrid stroke="#E7DFD1" strokeDasharray="3 3" vertical={horizontal} horizontal={!horizontal} />
             {horizontal ? (
               <>

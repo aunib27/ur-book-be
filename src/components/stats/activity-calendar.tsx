@@ -24,7 +24,7 @@ export function ActivityCalendar({
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-2 sm:gap-4">
         <Link
           href={href(shiftMonth(monthKey, -1))}
           scroll={false}
@@ -32,7 +32,7 @@ export function ActivityCalendar({
         >
           <span aria-hidden="true">← </span>Previous<span className="sr-only"> month</span>
         </Link>
-        <h3 className="text-center font-serif text-lg font-semibold">{title}</h3>
+        <h3 className="min-w-0 text-center font-serif text-base font-semibold sm:text-lg">{title}</h3>
         {next <= currentMonthKey ? (
           <Link
             href={href(next)}
@@ -43,7 +43,7 @@ export function ActivityCalendar({
             <span aria-hidden="true"> →</span>
           </Link>
         ) : (
-          <span className="rounded-input px-3 py-1.5 text-sm text-muted/60" aria-hidden="true">
+          <span className="invisible rounded-input px-3 py-1.5 text-sm" aria-hidden="true">
             Next →
           </span>
         )}

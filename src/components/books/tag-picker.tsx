@@ -34,7 +34,7 @@ export function TagPicker({ userBookId, tags, suggestions }: { userBookId: strin
 
   return (
     <div>
-      <h3 className="text-sm font-medium text-ink">Tags</h3>
+      <h2 className="text-sm font-medium text-ink">Tags</h2>
       {tags.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-2">
           {tags.map((tag) => (

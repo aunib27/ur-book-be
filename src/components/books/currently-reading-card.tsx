@@ -15,7 +15,11 @@ export function CurrentlyReadingCard({ userBookId, currentPage, book }: Currentl
     <article className="flex gap-4 rounded-card border border-line bg-surface p-4 shadow-soft sm:gap-5 sm:p-5">
       <Link
         href={`/library/${userBookId}`}
-        aria-label={`Open ${book.title}`}
+        // The title link beside it already names this destination, so the
+        // cover link is hidden from screen readers and the tab order (an
+        // aria-label that differs from the cover's visible text also fails WCAG 2.5.3).
+        aria-hidden="true"
+        tabIndex={-1}
         className="w-20 shrink-0 self-start rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown sm:w-24"
       >
         <BookCover title={book.title} author={author} coverUrl={book.cover_url} />
