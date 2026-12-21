@@ -15,6 +15,13 @@
   --color-muted: #6b645b;
   --color-line: #e7dfd1;
 
+  /* Landing page (docs/design/landing-reference.html). Deeper sage so cream text
+     on it passes 4.5:1 (cream on --color-sage is only 3:1). */
+  --color-sage-deep: #5e7a65;
+  --color-sage-deeper: #4a6350;
+  --color-sand: #efe6d4;
+  --color-brown-deep: #6b4a2e;
+
   /* Feedback colours. Text on these meets WCAG AA (4.5:1) against the card
      and page backgrounds. */
   --color-danger: #9b3b2e;
