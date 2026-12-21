@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
+import { LogoWithTagline } from "@/components/ui/logo";
 
 // Shown after account deletion (the action redirects to /?account=deleted).
 async function DeletedNotice({ searchParams }: { searchParams: Promise<{ account?: string }> }) {
@@ -20,8 +21,8 @@ export default function LandingPage({ searchParams }: { searchParams: Promise<{ 
         <Suspense fallback={null}>
           <DeletedNotice searchParams={searchParams} />
         </Suspense>
-        <h1 className="font-serif text-5xl font-semibold tracking-tight">
-          Ur_book_Be
+        <h1 className="flex justify-center">
+          <LogoWithTagline className="h-auto w-full max-w-sm" />
         </h1>
         <p className="mt-4 text-lg text-muted">
           A warm, private space for your reading life.
