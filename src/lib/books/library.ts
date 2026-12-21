@@ -32,11 +32,28 @@ export const getLibraryEntry = cache(async (userBookId: string) => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("user_books")
-    .select("id, status, current_page, started_at, finished_at, created_at, book:books(*)")
+    .select("id, status, current_page, started_at, finished_at, rating, reaction, review, created_at, book:books(*)")
     .eq("id", userBookId)
     .eq("user_id", user.id)
     .maybeSingle();
   if (error) throw new Error(`Could not load that book: ${error.message}`);
   if (!data?.book) return null;
   return { ...data, book: data.book };
+});
+
+/** The latest progress updates for one library entry, newest first. */
+export const getReadingLogs = cache(async (userBookId: string, limit = 8) => {
+  if (!z.uuid().safeParse(userBookId).success) return [];
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("reading_logs")
+    .select("id, page, pages_read, logged_on")
+    .eq("user_book_id", userBookId)
+    .eq("user_id", user.id)
+    .order("logged_on", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(`Could not load reading history: ${error.message}`);
+  return data ?? [];
 });

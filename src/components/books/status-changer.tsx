@@ -7,6 +7,14 @@ import { READING_STATUSES, STATUS_LABELS, type ReadingStatus } from "@/lib/books
 // Saves as soon as a different status is picked; says so for screen readers too.
 export function StatusChanger({ userBookId, status }: { userBookId: string; status: ReadingStatus }) {
   const [value, setValue] = useState(status);
+  // Follow the saved status when it changes elsewhere (e.g. a progress update
+  // moves the book to Currently Reading). Comparing props during render is
+  // React's recommended alternative to an effect for this.
+  const [seen, setSeen] = useState(status);
+  if (seen !== status) {
+    setSeen(status);
+    setValue(status);
+  }
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 

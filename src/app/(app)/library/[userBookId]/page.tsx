@@ -7,7 +7,10 @@ import { RemoveBookButton } from "@/components/books/remove-book-button";
 import { StatusChanger } from "@/components/books/status-changer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getProfile } from "@/lib/auth/user";
-import { getLibraryEntry } from "@/lib/books/library";
+import { JournalForm } from "@/components/journal/journal-form";
+import { ProgressForm } from "@/components/journal/progress-form";
+import { getLibraryEntry, getReadingLogs } from "@/lib/books/library";
+import { formatDateString } from "@/lib/utils/dates";
 
 export async function generateMetadata({ params }: PageProps<"/library/[userBookId]">): Promise<Metadata> {
   const { userBookId } = await params;
@@ -25,7 +28,11 @@ export default function BookDetailPage({ params }: PageProps<"/library/[userBook
 
 async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]">["params"] }) {
   const { userBookId } = await params;
-  const [entry, profile] = await Promise.all([getLibraryEntry(userBookId), getProfile()]);
+  const [entry, profile, logs] = await Promise.all([
+    getLibraryEntry(userBookId),
+    getProfile(),
+    getReadingLogs(userBookId),
+  ]);
   if (!entry) notFound();
   const { book } = entry;
   // Shown in the user's own timezone (CLAUDE.md: dates use profile.timezone).
@@ -105,9 +112,46 @@ async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]
         </section>
       )}
 
-      <section className="rounded-card border border-dashed border-line bg-surface p-6">
-        <h2 className="font-serif text-xl font-semibold">Your journal</h2>
-        <p className="mt-2 text-muted">Rating, review, reading dates and progress for this book are coming soon.</p>
+      <section aria-labelledby="progress-heading" className="rounded-card border border-line bg-surface p-6 shadow-soft">
+        <h2 id="progress-heading" className="font-serif text-xl font-semibold">
+          Reading progress
+        </h2>
+        <div className="mt-4">
+          <ProgressForm userBookId={entry.id} currentPage={entry.current_page} pageCount={book.page_count} />
+        </div>
+        {logs.length > 0 && (
+          <div className="mt-6 border-t border-line pt-4">
+            <h3 className="text-sm font-medium text-muted">Recent updates</h3>
+            <ul className="mt-2 space-y-1 text-sm">
+              {logs.map((log) => (
+                <li key={log.id} className="flex justify-between gap-4">
+                  <span>{formatDateString(log.logged_on)}</span>
+                  <span className="text-muted">
+                    page {log.page}
+                    {log.pages_read > 0 && ` (+${log.pages_read})`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+
+      <section aria-labelledby="journal-heading" className="rounded-card border border-line bg-surface p-6 shadow-soft">
+        <h2 id="journal-heading" className="font-serif text-xl font-semibold">
+          Your journal
+        </h2>
+        <p className="mt-1 text-sm text-muted">Private to you.</p>
+        <div className="mt-4">
+          <JournalForm
+            userBookId={entry.id}
+            rating={entry.rating}
+            reaction={entry.reaction}
+            review={entry.review}
+            startedAt={entry.started_at}
+            finishedAt={entry.finished_at}
+          />
+        </div>
       </section>
 
       <div className="border-t border-line pt-6">

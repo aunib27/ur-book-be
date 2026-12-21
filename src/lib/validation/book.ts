@@ -66,7 +66,11 @@ export const bookDetailsSchema = z.object({
       ctx.addIssue({ code: "custom", message: "Enter a web address starting with http:// or https://." });
       return z.NEVER;
     }),
-  description: optionalText(20000, "Keep the description to 20,000 characters or fewer."),
+  description: z
+    .string()
+    // Browsers send line breaks as \r\n in forms; store plain \n.
+    .transform((v) => v.replace(/\r\n?/g, "\n"))
+    .pipe(optionalText(20000, "Keep the description to 20,000 characters or fewer.")),
 });
 
 export type BookDetails = z.infer<typeof bookDetailsSchema>;

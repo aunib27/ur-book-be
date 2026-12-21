@@ -6,7 +6,8 @@ import { z } from "zod";
 import { hasDuplicateManualBook } from "@/lib/books/manual";
 import { getOrCreateSharedBook } from "@/lib/books/shared-book";
 import { READING_STATUSES, type ReadingStatus } from "@/lib/books/status";
-import { requireUser } from "@/lib/auth/user";
+import { getProfile, requireUser } from "@/lib/auth/user";
+import { datesForStatus, todayIn } from "@/lib/utils/dates";
 import { isOpenLibraryKey } from "@/lib/openlibrary/keys";
 import { OpenLibraryError, openLibraryErrorMessage } from "@/lib/openlibrary/types";
 import { createClient } from "@/lib/supabase/server";
@@ -226,27 +227,44 @@ const statusSchema = z.object({
 
 export type StatusResult = { ok: true; status: ReadingStatus } | { ok: false; message: string };
 
-/** Changes the reading status of one of the user's books. (Dates arrive with the journal in M7.) */
+/**
+ * Changes the reading status of one of the user's books and keeps the dates
+ * consistent: Read/DNF set the finish date (editable later), Currently Reading
+ * sets the start date, and the others clear the finish date.
+ */
 export async function updateReadingStatus(input: { userBookId: string; status: string }): Promise<StatusResult> {
   const parsed = statusSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: "That status isn't valid." };
 
   const user = await requireUser();
   const supabase = await createClient();
-  const { data, error } = await supabase
+  const { data: entry, error: readError } = await supabase
     .from("user_books")
-    .update({ status: parsed.data.status })
+    .select("id, started_at, finished_at")
     .eq("id", parsed.data.userBookId)
     .eq("user_id", user.id)
-    .select("id");
+    .maybeSingle();
+  if (readError) {
+    console.error("updateReadingStatus read failed", readError.code);
+    return { ok: false, message: "We couldn't change the status. Please try again." };
+  }
+  if (!entry) return { ok: false, message: "We couldn't find that book in your library." };
+
+  const profile = await getProfile();
+  const dates = datesForStatus(parsed.data.status, entry, todayIn(profile?.timezone));
+
+  const { error } = await supabase
+    .from("user_books")
+    .update({ status: parsed.data.status, ...dates })
+    .eq("id", entry.id)
+    .eq("user_id", user.id);
   if (error) {
     console.error("updateReadingStatus failed", error.code);
     return { ok: false, message: "We couldn't change the status. Please try again." };
   }
-  if (!data?.length) return { ok: false, message: "We couldn't find that book in your library." };
 
   revalidatePath("/library");
-  revalidatePath(`/library/${parsed.data.userBookId}`);
+  revalidatePath(`/library/${entry.id}`);
   revalidatePath("/home");
   return { ok: true, status: parsed.data.status };
 }
