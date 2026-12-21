@@ -14,6 +14,17 @@ export function todayIn(timeZone: string | null | undefined, now: Date = new Dat
   }
 }
 
+/** The current hour (0-23) in the given IANA timezone. Falls back to UTC if it is invalid. */
+export function hourIn(timeZone: string | null | undefined, now: Date = new Date()): number {
+  const format = (tz: string) =>
+    Number(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", hourCycle: "h23" }).format(now));
+  try {
+    return format(timeZone || "UTC");
+  } catch {
+    return format("UTC");
+  }
+}
+
 /** True if the browser/server runtime recognises this IANA timezone name (e.g. "Asia/Dhaka"). */
 export function isValidTimeZone(value: string): boolean {
   try {
