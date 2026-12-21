@@ -9,7 +9,7 @@ export async function GET() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) {
-    return NextResponse.json({ error: "Please log in to export your data." }, { status: 401 });
+    return NextResponse.json({ error: "Please log in to export your data." }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
   }
 
   try {

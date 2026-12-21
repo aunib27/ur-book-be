@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) {
-    return NextResponse.json({ error: "Please log in to search." }, { status: 401 });
+    return NextResponse.json({ error: "Please log in to search." }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
   }
 
   const parsed = querySchema.safeParse(request.nextUrl.searchParams.get("q") ?? "");

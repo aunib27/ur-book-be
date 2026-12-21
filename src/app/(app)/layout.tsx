@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AppHeader, AppHeaderFallback } from "@/components/layout/app-header";
+
+// Signed-in pages are private: ask search engines not to index them.
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 // Frame for every signed-in page (BLUEPRINT section 7.1, the (app) area).
 // The header reads the session, so it streams in behind Suspense and the rest

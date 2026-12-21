@@ -15,6 +15,7 @@ Stack: Next.js (App Router) + TypeScript + Tailwind, Supabase, Zod, Open Library
 - `npm run dev` start the dev server
 - `npm run build` production build
 - `npm run lint` run ESLint
+- `npm run smoke -- <url>` check a running site from the outside (see [docs/RELEASE.md](docs/RELEASE.md))
 - `npm run test:db` run the database security tests against the linked Supabase project (see [docs/rls-test-checklist.md](docs/rls-test-checklist.md))
 
 ## Authentication
@@ -42,4 +43,4 @@ In **Authentication**, **URL Configuration**:
 - **Site URL**: `http://localhost:3000` (your real address once deployed).
 - **Redirect URLs**: add `http://localhost:3000/**` (and your deployed address with `/**`).
 
-Supabase's built-in email service is for testing only: it sends very few emails per hour and only to addresses of your Supabase organisation's members. Set up custom SMTP before inviting other people (Blueprint M13).
+Supabase's built-in email service is for testing only: it sends very few emails per hour and only to addresses of your Supabase organisation's members. Set up custom SMTP before inviting other people. The full launch steps (production project, SMTP, Vercel, final checks) are in [docs/RELEASE.md](docs/RELEASE.md).
