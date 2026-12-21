@@ -7,9 +7,9 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { TextField } from "@/components/ui/text-field";
 import { initialFormState } from "@/lib/auth/form-state";
 
-type SettingsFormProps = { displayName: string; timezone: string; timezones: string[] };
+type SettingsFormProps = { displayName: string; yearlyGoal: string; timezone: string; timezones: string[] };
 
-export function SettingsForm({ displayName, timezone, timezones }: SettingsFormProps) {
+export function SettingsForm({ displayName, yearlyGoal, timezone, timezones }: SettingsFormProps) {
   const [state, formAction, pending] = useActionState(updateSettings, initialFormState);
   const [zone, setZone] = useState(timezone);
 
@@ -38,6 +38,15 @@ export function SettingsForm({ displayName, timezone, timezones }: SettingsFormP
         error={err?.displayName}
         hint="Shown in the greeting and the top bar. Only you can see it."
         maxLength={50}
+      />
+
+      <TextField
+        label="Yearly reading goal"
+        name="yearlyGoal"
+        defaultValue={state.values?.yearlyGoal ?? yearlyGoal}
+        error={err?.yearlyGoal}
+        hint="How many books you want to read this year. Shown on Home and Statistics."
+        maxLength={4}
       />
 
       <div>

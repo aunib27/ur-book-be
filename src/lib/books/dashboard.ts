@@ -1,6 +1,7 @@
 import "server-only";
 import { getProfile, requireUser } from "@/lib/auth/user";
 import { createClient } from "@/lib/supabase/server";
+import { goalProgress } from "@/lib/stats/compute";
 import { todayIn } from "@/lib/utils/dates";
 
 // Data for the home dashboard (BLUEPRINT M8). RLS limits every query to the
@@ -13,9 +14,10 @@ export async function getDashboard() {
 
   // "Books read in year X" = status read AND finished_at in X, with X taken in
   // the user's own timezone (CLAUDE.md domain rules).
-  const year = Number(todayIn(profile?.timezone).slice(0, 4));
+  const today = todayIn(profile?.timezone);
+  const year = Number(today.slice(0, 4));
 
-  const [reading, readThisYear] = await Promise.all([
+  const [reading, readThisYear, recent] = await Promise.all([
     supabase
       .from("user_books")
       .select("id, current_page, book:books(title, authors, cover_url, page_count)")
@@ -30,14 +32,28 @@ export async function getDashboard() {
       .eq("status", "read")
       .gte("finished_at", `${year}-01-01`)
       .lte("finished_at", `${year}-12-31`),
+    supabase
+      .from("user_books")
+      .select("id, rating, finished_at, book:books(title, authors)")
+      .eq("user_id", user.id)
+      .eq("status", "read")
+      .not("finished_at", "is", null)
+      .order("finished_at", { ascending: false })
+      .order("updated_at", { ascending: false })
+      .limit(5),
   ]);
   if (reading.error) throw new Error(`Could not load your dashboard: ${reading.error.message}`);
   if (readThisYear.error) throw new Error(`Could not load your dashboard: ${readThisYear.error.message}`);
+  if (recent.error) throw new Error(`Could not load your dashboard: ${recent.error.message}`);
+  const readCount = readThisYear.count ?? 0;
+  const goal = profile?.yearly_reading_goal ?? null;
 
   return {
     displayName: profile?.display_name ?? null,
     year,
-    readThisYear: readThisYear.count ?? 0,
+    readThisYear: readCount,
+    goal: goal ? goalProgress(readCount, goal, today) : null,
+    recentlyFinished: (recent.data ?? []).flatMap((row) => (row.book ? [{ ...row, book: row.book }] : [])),
     currentlyReading: (reading.data ?? []).flatMap((row) => (row.book ? [{ ...row, book: row.book }] : [])),
   };
 }

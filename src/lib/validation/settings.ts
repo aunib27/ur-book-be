@@ -8,6 +8,19 @@ export const settingsSchema = z.object({
     .trim()
     .max(50, "Keep your name to 50 characters or fewer.")
     .transform((v) => (v === "" ? null : v)),
+  // Books per year; blank means "no goal".
+  yearlyGoal: z
+    .string()
+    .trim()
+    .transform((v, ctx) => {
+      if (v === "") return null;
+      const n = Number(v);
+      if (!/^[0-9]+$/.test(v) || n < 1 || n > 1000) {
+        ctx.addIssue({ code: "custom", message: "Enter a whole number from 1 to 1000, or leave it empty." });
+        return z.NEVER;
+      }
+      return n;
+    }),
   timezone: z
     .string()
     .trim()

@@ -9,7 +9,11 @@ import { settingsSchema } from "@/lib/validation/settings";
 
 /** Saves the signed-in user's display name and timezone (validate -> getUser -> write -> revalidate). */
 export async function updateSettings(_previous: FormState, formData: FormData): Promise<FormState> {
-  const values = { displayName: formText(formData, "displayName"), timezone: formText(formData, "timezone") };
+  const values = {
+    displayName: formText(formData, "displayName"),
+    yearlyGoal: formText(formData, "yearlyGoal"),
+    timezone: formText(formData, "timezone"),
+  };
   const parsed = settingsSchema.safeParse(values);
   if (!parsed.success) return { status: "error", fieldErrors: fieldErrors(parsed.error), values };
 
@@ -17,7 +21,11 @@ export async function updateSettings(_previous: FormState, formData: FormData): 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .update({ display_name: parsed.data.displayName, timezone: parsed.data.timezone })
+    .update({
+      display_name: parsed.data.displayName,
+      yearly_reading_goal: parsed.data.yearlyGoal,
+      timezone: parsed.data.timezone,
+    })
     .eq("id", user.id)
     .select("id");
 

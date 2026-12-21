@@ -4,12 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 // Main navigation (BLUEPRINT section 8: at most 5 items, bottom bar on mobile,
-// "Add book" one tap away). Statistics joins when it is built.
+// "Add book" is a button on Home and Library, so it is one tap away too).
 const ITEMS = [
   { href: "/home", label: "Home", match: (p: string) => p === "/home" },
-  { href: "/library", label: "Library", match: (p: string) => p === "/library" || /^\/library\/(?!add)/.test(p) },
+  { href: "/library", label: "Library", match: (p: string) => p.startsWith("/library") },
   { href: "/bookshelf", label: "Bookshelf", match: (p: string) => p === "/bookshelf" },
-  { href: "/library/add", label: "Add book", short: "Add", match: (p: string) => p.startsWith("/library/add") },
+  { href: "/statistics", label: "Statistics", short: "Stats", match: (p: string) => p === "/statistics" },
   { href: "/settings", label: "Settings", match: (p: string) => p === "/settings" },
 ];
 

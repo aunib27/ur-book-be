@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CurrentlyReadingCard } from "@/components/books/currently-reading-card";
+import { StarDisplay } from "@/components/books/star-display";
+import { GoalBar } from "@/components/stats/goal-bar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getDashboard } from "@/lib/books/dashboard";
+import { formatDateString } from "@/lib/utils/dates";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -21,7 +24,7 @@ const buttonClass =
 // The home dashboard (BLUEPRINT M8): what you are reading now, with a quick
 // page update, and how many books you have finished this year.
 async function Dashboard() {
-  const { displayName, year, readThisYear, currentlyReading } = await getDashboard();
+  const { displayName, year, readThisYear, goal, recentlyFinished, currentlyReading } = await getDashboard();
 
   return (
     <div className="space-y-10">
@@ -42,6 +45,22 @@ async function Dashboard() {
           Books read in {year}
         </h2>
         <p className="mt-1 font-serif text-5xl font-semibold">{readThisYear}</p>
+        {goal ? (
+          <div className="mt-4">
+            <p className="text-sm text-muted">
+              Goal: {goal.read} of {goal.goal} {goal.goal === 1 ? "book" : "books"}
+              {goal.remaining === 0 ? " · reached!" : ` · ${goal.remaining} to go`}
+            </p>
+            <GoalBar percent={goal.percent} />
+          </div>
+        ) : (
+          <p className="mt-3 text-sm text-muted">
+            <Link href="/settings" className="font-medium text-brown underline underline-offset-4 hover:text-ink">
+              Set a yearly reading goal
+            </Link>{" "}
+            to follow your progress.
+          </p>
+        )}
         {readThisYear === 0 && (
           <p className="mt-2 text-sm text-muted">
             Mark a book as Read and set the date you finished it, and it will be counted here.
@@ -81,6 +100,33 @@ async function Dashboard() {
           </ul>
         )}
       </section>
+
+      {recentlyFinished.length > 0 && (
+        <section aria-labelledby="recent-heading" className="space-y-4">
+          <h2 id="recent-heading" className="font-serif text-2xl font-semibold">
+            Recently finished
+          </h2>
+          <ul className="divide-y divide-line rounded-card border border-line bg-surface shadow-soft">
+            {recentlyFinished.map((item) => (
+              <li key={item.id}>
+                <Link
+                  href={`/library/${item.id}`}
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 hover:bg-cream focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brown"
+                >
+                  <span className="min-w-0">
+                    <span className="block font-serif text-base font-semibold">{item.book.title}</span>
+                    {item.book.authors.length > 0 && <span className="block text-sm text-muted">{item.book.authors.join(", ")}</span>}
+                  </span>
+                  <span className="flex items-center gap-3 text-sm text-muted">
+                    <StarDisplay rating={item.rating} />
+                    {item.finished_at && formatDateString(item.finished_at)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

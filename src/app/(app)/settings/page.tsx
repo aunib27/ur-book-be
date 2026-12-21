@@ -39,6 +39,7 @@ async function SettingsContent() {
         </h2>
         <SettingsForm
           displayName={profile?.display_name ?? ""}
+          yearlyGoal={profile?.yearly_reading_goal?.toString() ?? ""}
           timezone={profile?.timezone ?? "UTC"}
           timezones={listTimeZones()}
         />
