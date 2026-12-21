@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 // Main navigation (BLUEPRINT section 8: at most 5 items, bottom bar on mobile,
-// "Add book" one tap away). Bookshelf, Statistics and Settings join as they're built.
+// "Add book" one tap away). Bookshelf and Statistics join as they're built.
 const ITEMS = [
   { href: "/home", label: "Home", match: (p: string) => p === "/home" },
   { href: "/library", label: "Library", match: (p: string) => p === "/library" || /^\/library\/(?!add)/.test(p) },
   { href: "/library/add", label: "Add book", match: (p: string) => p.startsWith("/library/add") },
+  { href: "/settings", label: "Settings", match: (p: string) => p === "/settings" },
 ];
 
 export function AppNav({ variant }: { variant: "top" | "bottom" }) {
@@ -24,7 +25,7 @@ export function AppNav({ variant }: { variant: "top" | "bottom" }) {
           : "fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:hidden"
       }
     >
-      <ul className={top ? "flex items-center gap-1" : "grid grid-cols-3"}>
+      <ul className={top ? "flex items-center gap-1" : "grid grid-cols-4"}>
         {ITEMS.map((item) => {
           const active = item.match(pathname);
           return (

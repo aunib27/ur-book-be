@@ -1,0 +1,55 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { SettingsForm } from "@/components/settings/settings-form";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getProfile, requireUser } from "@/lib/auth/user";
+import { listTimeZones } from "@/lib/utils/dates";
+
+export const metadata: Metadata = { title: "Settings" };
+
+export default function SettingsPage() {
+  return (
+    <div className="max-w-xl space-y-8">
+      <div>
+        <p className="text-sm font-medium uppercase tracking-wide text-brown">Settings</p>
+        <h1 className="mt-1 font-serif text-4xl font-semibold tracking-tight">Your profile</h1>
+      </div>
+      <Suspense fallback={<SettingsSkeleton />}>
+        <SettingsContent />
+      </Suspense>
+    </div>
+  );
+}
+
+async function SettingsContent() {
+  const user = await requireUser();
+  const profile = await getProfile();
+
+  return (
+    <>
+      <section className="rounded-card border border-line bg-surface p-6 shadow-soft">
+        <h2 className="text-sm font-medium text-muted">Signed in as</h2>
+        <p className="mt-1 break-all font-medium">{user.email}</p>
+      </section>
+      <section aria-labelledby="profile-heading" className="rounded-card border border-line bg-surface p-6 shadow-soft">
+        <h2 id="profile-heading" className="sr-only">
+          Profile settings
+        </h2>
+        <SettingsForm
+          displayName={profile?.display_name ?? ""}
+          timezone={profile?.timezone ?? "UTC"}
+          timezones={listTimeZones()}
+        />
+      </section>
+    </>
+  );
+}
+
+function SettingsSkeleton() {
+  return (
+    <div role="status" aria-label="Loading settings" className="space-y-4">
+      <Skeleton className="h-20 w-full" />
+      <Skeleton className="h-64 w-full" />
+    </div>
+  );
+}

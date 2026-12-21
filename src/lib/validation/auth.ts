@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidTimeZone } from "@/lib/utils/dates";
 
 // Zod schemas for every auth form (BLUEPRINT section 4: validate all input).
 // The messages are written for the person filling in the form.
@@ -15,15 +16,6 @@ const newPassword = z
   .string()
   .min(8, "Use at least 8 characters.")
   .max(72, "Use 72 characters or fewer.");
-
-function isValidTimeZone(value: string) {
-  try {
-    new Intl.DateTimeFormat("en", { timeZone: value });
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 export const signupSchema = z.object({
   displayName: z
