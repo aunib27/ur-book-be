@@ -129,11 +129,11 @@ function QuoteItem({ quote }: { quote: QuoteData }) {
 
   return (
     <article className="rounded-card border border-line bg-surface p-4">
-      <blockquote className="border-l-4 border-sage pl-4 font-serif text-lg leading-7 whitespace-pre-line">
+      <blockquote className="border-l-4 border-sage pl-4 font-serif text-lg leading-7 wrap-anywhere whitespace-pre-line">
         {quote.quote_text}
       </blockquote>
       {quote.page_number && <p className="mt-2 text-sm text-muted">Page {quote.page_number}</p>}
-      {quote.note && <p className="mt-3 text-sm leading-6 whitespace-pre-line text-ink">{quote.note}</p>}
+      {quote.note && <p className="mt-3 text-sm leading-6 wrap-anywhere whitespace-pre-line text-ink">{quote.note}</p>}
 
       {mode === "confirm" ? (
         <div role="group" aria-label="Confirm delete" className="mt-4 rounded-input border border-danger/30 bg-danger-soft p-3">

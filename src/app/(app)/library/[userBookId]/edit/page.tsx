@@ -6,6 +6,7 @@ import { BookForm } from "@/components/books/book-form";
 import { Alert } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/user";
+import { cleanDescription } from "@/lib/openlibrary/description";
 import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
 
@@ -61,7 +62,8 @@ async function EditContent({ params }: { params: PageProps<"/library/[userBookId
           pageCount: book.page_count?.toString() ?? "",
           publicationYear: book.publication_year?.toString() ?? "",
           coverUrl: book.cover_url ?? "",
-          description: book.description ?? "",
+          // Open Library text is tidied so the private copy made on save is clean.
+          description: book.source === "openlibrary" ? cleanDescription(book.description) : (book.description ?? ""),
         }}
       />
     </>

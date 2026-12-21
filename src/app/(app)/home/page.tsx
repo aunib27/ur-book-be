@@ -114,8 +114,8 @@ async function Dashboard() {
                   className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 hover:bg-cream focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brown"
                 >
                   <span className="min-w-0">
-                    <span className="block font-serif text-base font-semibold">{item.book.title}</span>
-                    {item.book.authors.length > 0 && <span className="block text-sm text-muted">{item.book.authors.join(", ")}</span>}
+                    <span className="block font-serif text-base font-semibold wrap-anywhere">{item.book.title}</span>
+                    {item.book.authors.length > 0 && <span className="block text-sm text-muted wrap-anywhere">{item.book.authors.join(", ")}</span>}
                   </span>
                   <span className="flex items-center gap-3 text-sm text-muted">
                     <StarDisplay rating={item.rating} />

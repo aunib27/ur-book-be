@@ -38,8 +38,8 @@ export function TagPicker({ userBookId, tags, suggestions }: { userBookId: strin
       {tags.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-2">
           {tags.map((tag) => (
-            <li key={tag.id} className="flex items-center gap-1 rounded-full border border-sage/40 bg-sage-soft py-0.5 pr-1 pl-3 text-sm">
-              <span>{tag.name}</span>
+            <li key={tag.id} className="flex min-w-0 max-w-full items-center gap-1 rounded-full border border-sage/40 bg-sage-soft py-0.5 pr-1 pl-3 text-sm">
+              <span className="min-w-0 wrap-anywhere">{tag.name}</span>
               <button
                 type="button"
                 onClick={() => remove(tag)}

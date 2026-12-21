@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BookCover } from "@/components/books/book-cover";
+import { BookDescription } from "@/components/books/book-description";
 import { RemoveBookButton } from "@/components/books/remove-book-button";
 import { StatusChanger } from "@/components/books/status-changer";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,6 +17,7 @@ import { QuoteSection } from "@/components/journal/quotes";
 import { getGenres, getEntryTags, getQuotes, getUserTags } from "@/lib/books/extras";
 import { getLibraryEntry, getReadingLogs } from "@/lib/books/library";
 import { effectivePageCount } from "@/lib/books/page-count";
+import { cleanDescription } from "@/lib/openlibrary/description";
 import { formatDateString } from "@/lib/utils/dates";
 
 export async function generateMetadata({ params }: PageProps<"/library/[userBookId]">): Promise<Metadata> {
@@ -52,6 +54,8 @@ async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]
     timeZone: profile?.timezone ?? "UTC",
   });
   const author = book.authors.join(", ");
+  // Open Library text is tidied for display (the stored text is untouched); the reader's own text is shown as typed.
+  const description = book.source === "openlibrary" ? cleanDescription(book.description) : (book.description ?? "").trim();
 
   const facts = [
     book.publication_year ? { label: "Published", value: String(book.publication_year) } : null,
@@ -72,9 +76,9 @@ async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]
 
         <div className="min-w-0 space-y-6">
           <div>
-            <h1 className="font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{book.title}</h1>
-            {book.subtitle && <p className="mt-1 font-serif text-xl text-muted">{book.subtitle}</p>}
-            {author && <p className="mt-3 text-lg text-ink">{author}</p>}
+            <h1 className="font-serif text-3xl font-semibold leading-tight tracking-tight wrap-anywhere sm:text-4xl">{book.title}</h1>
+            {book.subtitle && <p className="mt-1 font-serif text-xl text-muted wrap-anywhere">{book.subtitle}</p>}
+            {author && <p className="mt-3 text-lg text-ink wrap-anywhere">{author}</p>}
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2">
@@ -88,7 +92,7 @@ async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]
             {facts.map((f) => (
               <div key={f.label}>
                 <dt className="text-muted">{f.label}</dt>
-                <dd className="mt-0.5 font-medium">{f.value}</dd>
+                <dd className="mt-0.5 font-medium wrap-anywhere">{f.value}</dd>
               </div>
             ))}
           </dl>
@@ -121,10 +125,12 @@ async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]
         </div>
       </div>
 
-      {book.description && (
+      {description && (
         <section className="rounded-card border border-line bg-surface p-6 shadow-soft">
           <h2 className="font-serif text-xl font-semibold">About this book</h2>
-          <p className="mt-3 max-w-prose whitespace-pre-line leading-7 text-ink">{book.description}</p>
+          <div className="mt-3">
+            <BookDescription text={description} />
+          </div>
         </section>
       )}
 
