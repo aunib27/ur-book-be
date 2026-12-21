@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { FillGenres } from "@/components/settings/fill-genres";
 import { DeleteAccountForm } from "@/components/settings/delete-account-form";
 import { SettingsForm } from "@/components/settings/settings-form";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TagManager } from "@/components/settings/tag-manager";
 import { getProfile, requireUser } from "@/lib/auth/user";
 import { getUserTags } from "@/lib/books/extras";
+import { createClient } from "@/lib/supabase/server";
 import { listTimeZones } from "@/lib/utils/dates";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -28,6 +30,14 @@ export default function SettingsPage() {
 async function SettingsContent() {
   const user = await requireUser();
   const [profile, tags] = await Promise.all([getProfile(), getUserTags()]);
+  // How many of the user's Open Library books still have no genre.
+  const supabase = await createClient();
+  const { count: missingGenres } = await supabase
+    .from("user_books")
+    .select("id, book:books!inner(source)", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .is("genre_id", null)
+    .eq("book.source", "openlibrary");
 
   return (
     <>
@@ -52,6 +62,16 @@ async function SettingsContent() {
         </h2>
         <p className="mt-1 mb-4 text-sm text-muted">Deleting a tag removes the label only; your books stay.</p>
         <TagManager tags={tags} />
+      </section>
+      <section aria-labelledby="genres-heading" className="rounded-card border border-line bg-surface p-6 shadow-soft">
+        <h2 id="genres-heading" className="font-serif text-xl font-semibold">
+          Genres
+        </h2>
+        <p className="mt-1 mb-4 text-sm text-muted">
+          New Open Library books get a genre automatically, based on Open Library&apos;s own subjects. It is a guess, so you
+          can change it on any book.
+        </p>
+        <FillGenres missing={missingGenres ?? 0} />
       </section>
       <section aria-labelledby="export-heading" className="rounded-card border border-line bg-surface p-6 shadow-soft">
         <h2 id="export-heading" className="font-serif text-xl font-semibold">

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { suggestGenreId } from "@/lib/books/auto-genre";
 import { hasDuplicateManualBook } from "@/lib/books/manual";
 import { getOrCreateSharedBook } from "@/lib/books/shared-book";
 import { READING_STATUSES, type ReadingStatus } from "@/lib/books/status";
@@ -47,9 +48,12 @@ export async function addOpenLibraryBook(input: { key: string; status: string })
     return { ok: false, message: "We couldn't save that book. Please try again." };
   }
 
+  // Fill in the genre from Open Library's subjects (best effort; the reader can change it any time).
+  const genreId = await suggestGenreId(supabase, bookId);
+
   const { error } = await supabase
     .from("user_books")
-    .insert({ user_id: user.id, book_id: bookId, status: parsed.data.status });
+    .insert({ user_id: user.id, book_id: bookId, status: parsed.data.status, genre_id: genreId });
 
   if (error) {
     // 23505 = unique violation: this user already has this book.
