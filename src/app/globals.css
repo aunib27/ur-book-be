@@ -23,7 +23,7 @@
 
   /* The variables on the right are created by next/font in layout.tsx */
   --font-serif: var(--font-fraunces), Georgia, serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-inter), var(--font-noto-bengali), system-ui, sans-serif;
 
   --radius-card: 12px;
   --radius-input: 8px;

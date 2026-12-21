@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Fraunces, Inter, Noto_Sans_Bengali } from "next/font/google";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -12,6 +12,13 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+// Fallback for Bengali text: Inter has no Bengali letters, so the browser would
+// otherwise pick a random system font for them.
+const notoBengali = Noto_Sans_Bengali({
+  variable: "--font-noto-bengali",
+  subsets: ["bengali"],
+});
+
 export const metadata: Metadata = {
   title: { default: "Ur_book_Be", template: "%s · Ur_book_Be" },
   description: "A warm, private reading journal and book tracker.",
@@ -21,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${inter.variable} h-full antialiased`}
+      className={`${fraunces.variable} ${inter.variable} ${notoBengali.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
