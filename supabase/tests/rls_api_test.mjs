@@ -137,6 +137,16 @@ try {
   r = await api(B.token, "DELETE", `user_book_tags?user_book_id=eq.${userBookId}`);
   check("B cannot delete A's tag link", isEmptyList(r), msg(r));
 
+  // ---- the reader's own page count (page_count_override) ------------------------
+  r = await api(A.token, "PATCH", `user_books?id=eq.${userBookId}`, { page_count_override: 320 });
+  check("A can set own page_count_override", r.status === 200 && r.data?.[0]?.page_count_override === 320, msg(r));
+  r = await api(A.token, "PATCH", `user_books?id=eq.${userBookId}`, { page_count_override: 0 });
+  check("page_count_override 0 is rejected", isRejected(r), msg(r));
+  r = await api(B.token, "PATCH", `user_books?id=eq.${userBookId}`, { page_count_override: 1 });
+  check("B cannot change A's page_count_override", isEmptyList(r), msg(r));
+  r = await api(B.token, "GET", `user_books?id=eq.${userBookId}&select=page_count_override`);
+  check("B cannot read A's page_count_override", isEmptyList(r), msg(r));
+
   // ---- B tries forged inserts -----------------------------------------------
   r = await api(B.token, "POST", "user_books", { book_id: bookId });
   check("B cannot link a user_book to A's private book", isRejected(r), msg(r));

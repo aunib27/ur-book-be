@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { getProfile, requireUser } from "@/lib/auth/user";
 import { getGenres } from "@/lib/books/extras";
+import { effectivePageCount } from "@/lib/books/page-count";
 import { createClient } from "@/lib/supabase/server";
 import { todayIn } from "@/lib/utils/dates";
 import {
@@ -37,7 +38,7 @@ export const getStatistics = cache(async (requestedYear: number | null, requeste
   const [booksResult, logsResult, genres] = await Promise.all([
     supabase
       .from("user_books")
-      .select("finished_at, rating, genre_id, book:books(title, page_count)")
+      .select("finished_at, rating, genre_id, page_count_override, book:books(title, page_count)")
       .eq("user_id", user.id)
       .eq("status", "read")
       .limit(5000),
@@ -53,7 +54,9 @@ export const getStatistics = cache(async (requestedYear: number | null, requeste
   if (booksResult.error) throw new Error(`Could not load statistics: ${booksResult.error.message}`);
   if (logsResult.error) throw new Error(`Could not load statistics: ${logsResult.error.message}`);
 
-  const books: StatBook[] = (booksResult.data ?? []).flatMap((row) => (row.book ? [{ ...row, book: row.book }] : []));
+  const books: StatBook[] = (booksResult.data ?? []).flatMap((row) =>
+    row.book ? [{ ...row, book: { ...row.book, page_count: effectivePageCount(row.page_count_override, row.book.page_count) } }] : [],
+  );
   const perYear = booksPerYear(books);
   const goal = profile?.yearly_reading_goal ?? null;
   const readThisYear = booksPerMonth(books, currentYear).reduce((a, b) => a + b, 0);

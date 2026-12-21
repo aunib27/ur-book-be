@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { effectivePageCount } from "@/lib/books/page-count";
 import { STATUS_LABELS } from "@/lib/books/status";
 import { toCsv } from "@/lib/utils/csv";
 
@@ -31,7 +32,7 @@ export async function buildLibraryCsv(userId: string, supabase: Client): Promise
       supabase
         .from("user_books")
         .select(
-          "id, status, current_page, started_at, finished_at, rating, reaction, review, genre_id, created_at, book:books(title, subtitle, authors, isbn_13, isbn_10, page_count, publication_year, source), user_book_tags(tag:tags(name))",
+          "id, status, current_page, started_at, finished_at, rating, reaction, review, genre_id, created_at, page_count_override, book:books(title, subtitle, authors, isbn_13, isbn_10, page_count, publication_year, source), user_book_tags(tag:tags(name))",
         )
         .eq("user_id", userId)
         .order("created_at", { ascending: true })
@@ -59,7 +60,7 @@ export async function buildLibraryCsv(userId: string, supabase: Client): Promise
   const rows = books.map((row) => {
     const b = row.book;
     return [
-      b?.title, b?.subtitle, b?.authors?.join("; "), b?.isbn_13, b?.isbn_10, b?.page_count, b?.publication_year,
+      b?.title, b?.subtitle, b?.authors?.join("; "), b?.isbn_13, b?.isbn_10, effectivePageCount(row.page_count_override, b?.page_count), b?.publication_year,
       STATUS_LABELS[row.status], row.current_page, row.started_at, row.finished_at, row.rating, row.reaction,
       row.genre_id ? genreName.get(row.genre_id) : null,
       row.user_book_tags.map((t) => t.tag?.name).filter(Boolean).join("; "),

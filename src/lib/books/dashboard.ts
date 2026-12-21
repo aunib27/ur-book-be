@@ -1,5 +1,6 @@
 import "server-only";
 import { getProfile, requireUser } from "@/lib/auth/user";
+import { effectivePageCount } from "@/lib/books/page-count";
 import { createClient } from "@/lib/supabase/server";
 import { goalProgress } from "@/lib/stats/compute";
 import { todayIn } from "@/lib/utils/dates";
@@ -20,7 +21,7 @@ export async function getDashboard() {
   const [reading, readThisYear, recent] = await Promise.all([
     supabase
       .from("user_books")
-      .select("id, current_page, book:books(title, authors, cover_url, page_count)")
+      .select("id, current_page, page_count_override, book:books(title, authors, cover_url, page_count)")
       .eq("user_id", user.id)
       .eq("status", "currently_reading")
       .order("updated_at", { ascending: false })
@@ -54,6 +55,9 @@ export async function getDashboard() {
     readThisYear: readCount,
     goal: goal ? goalProgress(readCount, goal, today) : null,
     recentlyFinished: (recent.data ?? []).flatMap((row) => (row.book ? [{ ...row, book: row.book }] : [])),
-    currentlyReading: (reading.data ?? []).flatMap((row) => (row.book ? [{ ...row, book: row.book }] : [])),
+    // page_count already reflects the reader's own number when they set one.
+    currentlyReading: (reading.data ?? []).flatMap((row) =>
+      row.book ? [{ ...row, book: { ...row.book, page_count: effectivePageCount(row.page_count_override, row.book.page_count) } }] : [],
+    ),
   };
 }

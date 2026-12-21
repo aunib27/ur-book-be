@@ -305,6 +305,7 @@ export type Database = {
           finished_at: string | null
           genre_id: number | null
           id: string
+          page_count_override: number | null
           rating: number | null
           reaction: string | null
           review: string | null
@@ -321,6 +322,7 @@ export type Database = {
           finished_at?: string | null
           genre_id?: number | null
           id?: string
+          page_count_override?: number | null
           rating?: number | null
           reaction?: string | null
           review?: string | null
@@ -336,6 +338,7 @@ export type Database = {
           finished_at?: string | null
           genre_id?: number | null
           id?: string
+          page_count_override?: number | null
           rating?: number | null
           reaction?: string | null
           review?: string | null

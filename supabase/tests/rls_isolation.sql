@@ -141,6 +141,15 @@ begin
       pg_temp.nrows(format('update public.user_books set rating = 5 where id = %L', ub_a)) = 1);
     res := pg_temp.chk(res, 'A can update own profile name',
       pg_temp.nrows(format('update public.profiles set display_name = ''Alice B'' where id = %L', ua)) = 1);
+    res := pg_temp.chk(res, 'A can set own page_count_override (migration 4)',
+      pg_temp.nrows(format('update public.user_books set page_count_override = 320 where id = %L', ub_a)) = 1);
+    e := pg_temp.err(format('update public.user_books set page_count_override = 0 where id = %L', ub_a));
+    res := pg_temp.chk(res, 'page_count_override rejects 0', e ~* 'check constraint', e);
+    e := pg_temp.err(format('update public.user_books set page_count_override = 100000 where id = %L', ub_a));
+    res := pg_temp.chk(res, 'page_count_override rejects 100000', e ~* 'check constraint', e);
+    res := pg_temp.chk(res, 'A can clear page_count_override',
+      pg_temp.nrows(format('update public.user_books set page_count_override = null where id = %L', ub_a)) = 1);
+    perform pg_temp.nrows(format('update public.user_books set page_count_override = 411 where id = %L', ub_a));
     e := pg_temp.err(format('update public.user_books set updated_at = ''2000-01-01'', review = ''x'' where id = %L', ub_a));
     res := pg_temp.chk(res, 'updated_at trigger ignores client-supplied value',
       e is null and pg_temp.cnt(format('select count(*) from public.user_books where id = %L and updated_at > ''2001-01-01''', ub_a)) = 1, e);
@@ -171,6 +180,10 @@ begin
 
     res := pg_temp.chk(res, 'B cannot UPDATE A''s user_book',
       pg_temp.nrows(format('update public.user_books set review = ''hacked'' where id = %L', ub_a)) = 0);
+    res := pg_temp.chk(res, 'B cannot change A''s page_count_override',
+      pg_temp.nrows(format('update public.user_books set page_count_override = 1 where id = %L', ub_a)) = 0);
+    res := pg_temp.chk(res, 'B cannot read A''s page_count_override',
+      pg_temp.cnt(format('select count(*) from public.user_books where id = %L and page_count_override is not null', ub_a)) = 0);
     res := pg_temp.chk(res, 'B cannot DELETE A''s user_book',
       pg_temp.nrows(format('delete from public.user_books where id = %L', ub_a)) = 0);
     res := pg_temp.chk(res, 'B cannot UPDATE A''s reading_logs',

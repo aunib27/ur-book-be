@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getProfile, requireUser } from "@/lib/auth/user";
+import { effectivePageCount } from "@/lib/books/page-count";
 import type { FormState } from "@/lib/auth/form-state";
 import { createClient } from "@/lib/supabase/server";
 import { todayIn } from "@/lib/utils/dates";
@@ -65,7 +66,7 @@ export async function updateProgress(_previous: FormState, formData: FormData): 
 
   const { data: entry, error: readError } = await supabase
     .from("user_books")
-    .select("id, status, current_page, started_at, book:books(page_count)")
+    .select("id, status, current_page, started_at, page_count_override, book:books(page_count)")
     .eq("id", userBookId)
     .eq("user_id", user.id)
     .maybeSingle();
@@ -75,7 +76,7 @@ export async function updateProgress(_previous: FormState, formData: FormData): 
   }
   if (!entry) return { status: "error", message: "We couldn't find that book in your library.", values };
 
-  const pageCount = entry.book?.page_count ?? null;
+  const pageCount = effectivePageCount(entry.page_count_override, entry.book?.page_count);
   if (pageCount && page > pageCount) {
     return { status: "error", fieldErrors: { page: `This book has ${pageCount} pages.` }, values };
   }

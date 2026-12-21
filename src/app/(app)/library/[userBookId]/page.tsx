@@ -11,9 +11,11 @@ import { JournalForm } from "@/components/journal/journal-form";
 import { ProgressForm } from "@/components/journal/progress-form";
 import { GenreSelect } from "@/components/books/genre-select";
 import { TagPicker } from "@/components/books/tag-picker";
+import { PageCountForm } from "@/components/journal/page-count-form";
 import { QuoteSection } from "@/components/journal/quotes";
 import { getGenres, getEntryTags, getQuotes, getUserTags } from "@/lib/books/extras";
 import { getLibraryEntry, getReadingLogs } from "@/lib/books/library";
+import { effectivePageCount } from "@/lib/books/page-count";
 import { formatDateString } from "@/lib/utils/dates";
 
 export async function generateMetadata({ params }: PageProps<"/library/[userBookId]">): Promise<Metadata> {
@@ -43,6 +45,7 @@ async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]
   ]);
   if (!entry) notFound();
   const { book } = entry;
+  const pageCount = effectivePageCount(entry.page_count_override, book.page_count);
   // Shown in the user's own timezone (CLAUDE.md: dates use profile.timezone).
   const added = new Date(entry.created_at).toLocaleDateString("en-GB", {
     dateStyle: "medium",
@@ -52,7 +55,7 @@ async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]
 
   const facts = [
     book.publication_year ? { label: "Published", value: String(book.publication_year) } : null,
-    book.page_count ? { label: "Pages", value: String(book.page_count) } : null,
+    pageCount ? { label: "Pages", value: String(pageCount) } : null,
     book.isbn_13 ? { label: "ISBN-13", value: book.isbn_13 } : null,
     book.isbn_10 && !book.isbn_13 ? { label: "ISBN-10", value: book.isbn_10 } : null,
     { label: "Added", value: added },
@@ -130,8 +133,13 @@ async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]
           Reading progress
         </h2>
         <div className="mt-4">
-          <ProgressForm userBookId={entry.id} currentPage={entry.current_page} pageCount={book.page_count} />
+          <ProgressForm userBookId={entry.id} currentPage={entry.current_page} pageCount={pageCount} />
         </div>
+        {book.source === "openlibrary" && (
+          <div className="mt-6 border-t border-line pt-4">
+            <PageCountForm userBookId={entry.id} override={entry.page_count_override} bookPageCount={book.page_count} />
+          </div>
+        )}
         {logs.length > 0 && (
           <div className="mt-6 border-t border-line pt-4">
             <h3 className="text-sm font-medium text-muted">Recent updates</h3>

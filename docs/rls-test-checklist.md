@@ -18,7 +18,7 @@ It tests the **linked hosted project** (currently `ur-book-be-dev`) in three lay
 
 | Layer | What runs | What it proves |
 |---|---|---|
-| 1. SQL | `supabase/tests/rls_isolation.sql`, sent through the Supabase CLI | Policies, grants, constraints, triggers and cascades behave correctly (about 118 checks). It creates fake users and rows inside one function call and rolls everything back, so it leaves nothing behind. |
+| 1. SQL | `supabase/tests/rls_isolation.sql`, sent through the Supabase CLI | Policies, grants, constraints, triggers and cascades behave correctly (about 124 checks). It creates fake users and rows inside one function call and rolls everything back, so it leaves nothing behind. |
 | 2. API | `supabase/tests/rls_api_test.mjs`, run as two temporary real users | The same isolation holds through the real REST API with real logins: B cannot read, change, delete or forge anything of A's, and anonymous visitors get nothing. |
 | 3. Advisor | Supabase's built-in security linter | No ERROR-level findings. Warnings are listed for you to read. |
 

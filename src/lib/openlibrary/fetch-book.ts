@@ -1,6 +1,6 @@
 import "server-only";
 import { olFetchJson } from "./client";
-import { firstCoverId, buildSharedBook, cleanAuthors } from "./normalise";
+import { firstCoverId, buildSharedBook, cleanAuthors, cleanPageCount } from "./normalise";
 import { isEditionKey, isWorkKey, olidOf } from "./keys";
 import { OpenLibraryError, type SharedBookData } from "./types";
 
@@ -50,6 +50,23 @@ async function tryWork(workKey: string | null): Promise<WorkJson | null> {
   }
 }
 
+/**
+ * Many editions have no page count on Open Library even though other editions
+ * of the same book do. Falls back to the median across all editions of the
+ * work: an estimate, but good enough for a progress bar. Best effort (null on any failure).
+ */
+async function medianPages(workKey: string | null): Promise<number | null> {
+  if (!workKey) return null;
+  try {
+    const search = await olFetchJson<SearchJson>(
+      `/search.json?q=${encodeURIComponent(`key:${workKey}`)}&limit=1&fields=number_of_pages_median`,
+    );
+    return cleanPageCount(search.docs?.[0]?.number_of_pages_median);
+  } catch {
+    return null;
+  }
+}
+
 async function fromEdition(editionKey: string): Promise<SharedBookData> {
   const olid = olidOf(editionKey);
   const [edition, bib] = await Promise.all([
@@ -71,7 +88,8 @@ async function fromEdition(editionKey: string): Promise<SharedBookData> {
     subtitle: edition.subtitle,
     authors,
     coverId: firstCoverId(edition.covers) ?? firstCoverId(work?.covers),
-    pageCount: edition.number_of_pages,
+    // This edition's own count when it has one; otherwise the work's median.
+    pageCount: cleanPageCount(edition.number_of_pages) ?? (await medianPages(workKey)),
     publishDate: edition.publish_date,
     isbn13List: edition.isbn_13,
     isbn10List: edition.isbn_10,
