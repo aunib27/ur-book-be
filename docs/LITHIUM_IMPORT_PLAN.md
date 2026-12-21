@@ -1,6 +1,6 @@
 # Ur Book Be: Reading Data Import Plan (Lithium first)
 
-Status: plan only. Nothing is built. Blueprint is **not** changed yet. Section 12 (bookmarks, duplicates, partial failure) must be accepted before M14 starts.
+Status: plan only. Nothing is built. The Blueprint lists this as M14 (and CSV as M15), after public launch. Section 12 (bookmarks, duplicates, partial failure) must be accepted before M14 starts. Section 14 lists corrections found by checking this plan against the real schema; where it differs from sections 4 to 12, **section 14 wins**.
 
 ## 1. Goal
 
@@ -214,3 +214,17 @@ All via a Supabase CLI migration, tested on the dev project first, RLS checklist
 7. Estimated pages: display-only, never stored (see 12.4).
 
 Open questions left for M14 kickoff: none blocking. M14.1 may start after M13.
+
+## 14. Corrections after checking the real schema (2026-12-21)
+
+These were found by comparing section 12 with the migrations and code. They override the earlier text.
+
+1. **Shared Open Library books are resolved on the server, not in SQL.** Users have no insert right on shared `books` rows (only on their own manual books). For each Open Library match, the server action calls `getOrCreateSharedBook` (`src/lib/books/shared-book.ts`, secret key, already handles the race on the unique index). The SQL function `import_lithium_book` then receives a `book_id` and only writes `user_books`, `quotes` and `book_bookmarks`. Drop the `insert ... on conflict (ol_edition_key)` idea: the unique indexes are partial (one for edition keys, one for work-only rows), so it would not match. Books not found in Open Library become private manual books through the user's own rights.
+2. **Duplicate checks reuse existing code.** Open Library key check: `src/lib/books/library-status.ts` (covers edition keys and work-only rows). Manual title check: `hasDuplicateManualBook` in `src/lib/books/manual.ts`.
+3. **Imports bypass `datesForStatus`** (`src/lib/utils/dates.ts`), which would set `finished_at` to today for `read` and `dnf`. Imports write the status and leave `started_at` and `finished_at` empty. Statistics already count an undated `read` book in "Books read" (all time) but not in per-month or per-year numbers, so the UI hint "Add finish date" is accurate.
+4. **Progress and estimated pages.** `progress_percent` is a new column on `user_books`. A display-only page estimate uses `effectivePageCount(page_count_override, books.page_count)` from `src/lib/books/page-count.ts`, never the raw `books.page_count`. When the reader types a real page (`updateProgress`), `progress_percent` is cleared so the estimate and the real page never disagree.
+5. **Byte-capped chunks.** The browser sends chunks of at most 10 books **and** at most a fixed number of bytes per chunk, so a request stays under Next's default 1 MB server-action body limit. Raising `serverActions.bodySizeLimit` in `next.config.ts` would need the owner's approval first.
+6. **Rate limit.** The "5 imports per hour" limit uses the existing in-memory limiter (`src/lib/utils/rate-limit.ts`). It is weak on a serverless host and that is **accepted for v1**; the hard caps (2,000 books, 20,000 highlights per import) are the real protection.
+7. **Genre is left empty on import.** Readers can fill genres later with Settings, Genres, which already uses Open Library subjects. This keeps the import fast.
+8. **Database hygiene for the M14.4 migration.** `book_bookmarks` follows the project pattern: RLS on, `revoke all` from `anon` and `authenticated`, explicit grants, four own-row policies, composite foreign key with cascade. The function gets `revoke execute ... from public, anon` and `grant execute ... to authenticated`. The new `quotes` columns get `check (source in ('manual','lithium'))`. New columns on `user_books` need no grant change (table-level grants already apply).
+9. **Other places to update at M14:** `delete_own_account` and the SQL/API RLS tests (new tables), `docs/rls-test-checklist.md` counts, generated types, the privacy page (raw files never leave the device), and optionally the CSV export. A new dependency (JSZip) needs the owner's approval first. The repository has no Content-Security-Policy today, so a Web Worker needs no header change.

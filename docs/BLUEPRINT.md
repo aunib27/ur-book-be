@@ -20,7 +20,7 @@
 | Environments | Two Supabase projects: `ur-book-be-dev` and `ur-book-be-prod` |
 | Shared vs private | `books` = shared metadata. Everything personal lives in user-owned tables protected by RLS |
 | Reviews | Merged into `user_books` (one review per book per user) |
-| Genres | User picks one genre per book from a fixed list (not auto-imported) |
+| Genres | One genre per book from a fixed list. Filled in automatically from Open Library subjects when a book is added (best effort); the reader can always change it |
 | Progress history | New `reading_logs` table (needed for calendar & monthly stats) |
 | Editing a shared book | Creates a **private manual copy**. Shared data is never edited by users |
 | Re-reads | Not supported in MVP (one record per user per book) |
@@ -242,6 +242,7 @@ Constraints:
 | review | text | null, length ≤ 20,000 |
 | reaction | text | null, length ≤ 200 |
 | genre_id | smallint | null, FK → `genres(id)` |
+| page_count_override | int | null, check 1–99,999 (migration 4): the reader's own page count; when set it wins over `books.page_count` for progress, stats and CSV |
 | created_at / updated_at | timestamptz | |
 
 Constraints & indexes:
@@ -617,13 +618,16 @@ Each milestone = one or more Git branches, merged only when its test passes.
 - **Tech:** Recharts (install here).
 - **Test:** create a test account with known data (e.g. 3 books in March, 1 in April) and compare every number by hand.
 
-### M12 — Release Hardening
+### M12 — Release Hardening (done)
 - **Objective:** ready for strangers.
-- **Files/Tasks:** CSV export route, account deletion, privacy & terms pages, loading/error/empty states everywhere, form validation messages, accessibility pass, search rate limiting, responsive QA, RLS checklist re-run.
+- **Built:** CSV export (`/api/export`, UTF-8, Excel-safe), account deletion (`delete_own_account()` database function, migration 3, Settings page), privacy and terms pages, error/404/empty/loading states, form validation messages with focus on the first error, accessibility pass (Lighthouse 100, axe clean), search rate limiting (30 per minute per user, in memory), RLS checklist re-run (`npm run test:db`, `docs/rls-test-checklist.md`).
 - **Test:** Lighthouse accessibility ≥ 90; CSV opens correctly in Excel/Sheets (UTF-8, Bangla text OK); deleted account leaves zero rows.
 
-### M13 — Public Launch
-- **Tasks:** create production Supabase project, run migrations, configure custom SMTP, auth redirect URLs, production env vars in Vercel, custom domain (optional), final device testing.
+### M13 — Public Launch (code ready, deployment open)
+- **Done in code:** security headers, `robots.txt`, outside-in smoke test (`npm run smoke -- <url>`), release runbook `docs/RELEASE.md`. The repository is private on GitHub.
+- **Also built since M11:** automatic genre from Open Library subjects, logo and tab icons, display name "Ur Book Be", Noto Sans Bengali font fallback, the reader's own page count (`page_count_override`, migration 4) and Open Library's median page count as a fallback.
+- **Migrations so far:** (1) enum and `updated_at` helper, (2) schema, RLS and genre seed, (3) `delete_own_account()`, (4) `user_books.page_count_override`.
+- **Still to do (needs accounts):** first deploy on Vercel against the dev Supabase project, then the production Supabase project, run migrations, configure custom SMTP, auth redirect URLs, production env vars in Vercel, custom domain (optional), final device testing. Steps: `docs/RELEASE.md`.
 - **Test:** full signup → add → journal → export flow on production, on phone and desktop.
 
 ### M14 — Lithium import (after public launch)

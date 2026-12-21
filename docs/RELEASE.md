@@ -1,25 +1,19 @@
 # Release runbook (M13)
 
 Everything needed to put Ur Book Be on the internet for real users. The code is
-ready (M1 to M12); these are the steps that need accounts, dashboards and your
+ready (M1 to M13 prep); these are the steps that need accounts, dashboards and your
 decisions. Do them in order. Items marked **YOU** can't be done from the code.
 
 > Keep the **dev** project (`ur-book-be-dev`) for experiments and tests. Create a
 > **separate production** project so test users and real users never mix.
 
-## 0. Before anything: get the code onto GitHub (YOU, one-time)
+## 0. The code is on GitHub (done)
 
-The work lives on stacked local branches (`feat/m2-...` up to the newest) with no
-`main` and no remote yet.
-
-1. Create an empty **private** repository on GitHub (no README, no .gitignore).
-2. Decide how to merge: the simplest is to fast-forward `main` to the newest
-   branch (the branches are a straight chain), then push `main`. Ask Claude to do
-   it: `git branch -m master main` then `git merge --ff-only <newest-branch>`.
-3. `git remote add origin <url>` and `git push -u origin main`.
-
-`.env.local` is git-ignored; confirm with `git ls-files | findstr env` that only
-`.env.example` shows up.
+The repository `aunib27/ur-book-be` is **private** and `main` is pushed. Vercel
+imports it from there. `.env.local` is git-ignored; confirm with
+`git ls-files | findstr env` that only `.env.example` shows up. Exports and
+backups from reading apps (`*.libak`, `LithiumExport*`, `_incoming/`) are
+git-ignored too.
 
 ## 1. Production Supabase project (YOU)
 
@@ -92,6 +86,26 @@ password length 8 (the app already requires 8).
 **Authentication, Passwords**: turn on **Leaked password protection** if your plan
 offers it (it is the one advisor warning we can't fix in code).
 
+## 3b. First deploy on the dev Supabase project (optional, before production)
+
+Use this to prove the hosting works before the production project exists. The dev
+database and its secret key then sit behind a public address, and Supabase's
+built-in email allows only a few emails an hour, so keep sign-ups to your own
+test accounts and invite nobody yet.
+
+1. Do section 4 below with the **dev** project's values (`ur-book-be-dev`), with
+   `NEXT_PUBLIC_SITE_URL` set to the Vercel address (`https://<name>.vercel.app`,
+   no trailing slash). The address is only known once the project exists, so
+   create the project, set the variable, then redeploy.
+2. Supabase dashboard (dev project), **Authentication, URL Configuration**: set
+   **Site URL** to the Vercel address and add `https://<name>.vercel.app/**` to
+   **Redirect URLs** (keep the localhost entries for local work).
+3. Run `npm run smoke -- https://<name>.vercel.app`. All lines must PASS.
+4. On your phone and laptop: sign up with a real address, confirm from the phone,
+   add a book, set a page count, download the CSV, then delete the test account.
+5. For production later, repeat sections 1 to 4 with the production project and
+   remove the localhost redirect entries there.
+
 ## 4. Vercel (YOU)
 
 1. Vercel, **Add New, Project**, import the GitHub repository. Framework: Next.js
@@ -105,7 +119,7 @@ offers it (it is the one advisor warning we can't fix in code).
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | production publishable key | no |
    | `SUPABASE_SECRET_KEY` | production secret key | **yes** (mark Sensitive) |
    | `NEXT_PUBLIC_SITE_URL` | the production address, no trailing slash | no |
-   | `OPENLIBRARY_CONTACT_EMAIL` | a mailbox you control (Open Library asks heavy users to identify themselves; it goes only in a request header) | no |
+   | `OPENLIBRARY_CONTACT_EMAIL` | **Required.** A mailbox you control (Open Library asks heavy users to identify themselves). It is sent only in the `User-Agent` header of requests to Open Library, so they can see it. Set it in Vercel yourself; never commit the value | no |
 
    Never add the secret key to Preview environments unless you point those at a
    non-production project.

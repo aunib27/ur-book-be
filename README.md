@@ -4,6 +4,17 @@ A private, multi-user reading journal and book tracker. Full spec: [docs/BLUEPRI
 
 Stack: Next.js (App Router) + TypeScript + Tailwind, Supabase, Zod, Open Library.
 
+## What it does
+
+- Sign up, log in, reset password (email confirmation).
+- Add books from Open Library search or by hand; the genre is filled in from Open Library subjects and the reader can change it.
+- Library with statuses (Want to Read, Currently Reading, Read, DNF), progress, ratings, reviews, quotes, tags, and the reader's own page count when Open Library has none.
+- Home dashboard, bookshelf of read books, statistics (books, pages, longest book, goal, activity calendar).
+- Settings: profile and yearly goal, fill missing genres, CSV export, delete account.
+- Privacy and terms pages. Private by design: every personal table is protected by Row Level Security.
+
+Planned after public launch: Lithium import (M14) and CSV import (M15), see [docs/LITHIUM_IMPORT_PLAN.md](docs/LITHIUM_IMPORT_PLAN.md).
+
 ## Setup
 
 1. Install dependencies: `npm install`
