@@ -40,3 +40,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# reading-app exports and local import files (personal data, never commit)
+*.libak
+LithiumExport*
+_incoming/
