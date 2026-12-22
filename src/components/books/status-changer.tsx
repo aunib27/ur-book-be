@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 import { updateReadingStatus } from "@/app/(app)/library/actions";
 import { READING_STATUSES, STATUS_LABELS, type ReadingStatus } from "@/lib/books/status";
 
-// Saves as soon as a different status is picked; says so for screen readers too.
+// Four buttons (a 2 x 2 grid); the current status is pressed. Saves as soon as
+// a different status is picked, and says so for screen readers too.
 export function StatusChanger({ userBookId, status }: { userBookId: string; status: ReadingStatus }) {
   const [value, setValue] = useState(status);
   // Follow the saved status when it changes elsewhere (e.g. a progress update
@@ -34,26 +35,33 @@ export function StatusChanger({ userBookId, status }: { userBookId: string; stat
   }
 
   return (
-    <div>
-      <label htmlFor="status-changer" className="block text-sm font-medium text-ink">
-        Reading status
-      </label>
-      <select
-        id="status-changer"
-        value={value}
-        disabled={pending}
-        onChange={(e) => change(e.target.value as ReadingStatus)}
-        className="mt-1.5 block w-full rounded-input border border-line bg-surface px-3.5 py-2.5 text-base text-ink shadow-sm hover:border-sage focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brown disabled:opacity-70 sm:w-64 sm:max-w-full"
-      >
-        {READING_STATUSES.map((s) => (
-          <option key={s} value={s}>
-            {STATUS_LABELS[s]}
-          </option>
-        ))}
-      </select>
+    <fieldset>
+      <legend className="text-sm font-semibold text-muted">Reading status</legend>
+      <div className="mt-2.5 grid grid-cols-2 gap-2">
+        {READING_STATUSES.map((s) => {
+          const selected = value === s;
+          return (
+            <button
+              key={s}
+              type="button"
+              value={s}
+              aria-pressed={selected}
+              disabled={pending}
+              onClick={() => {
+                if (!selected) change(s);
+              }}
+              className={`flex min-h-12 items-center justify-center rounded-card border px-2 text-center text-[15px] leading-tight font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown disabled:cursor-wait ${
+                selected ? "border-sage-deep bg-sage-deep text-white" : "border-line bg-surface text-ink hover:border-sage"
+              }`}
+            >
+              {STATUS_LABELS[s]}
+            </button>
+          );
+        })}
+      </div>
       <p aria-live="polite" className={`mt-1.5 min-h-5 text-sm ${message?.kind === "error" ? "text-danger" : "text-muted"}`}>
         {pending ? "Saving…" : message?.text}
       </p>
-    </div>
+    </fieldset>
   );
 }

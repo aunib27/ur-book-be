@@ -46,7 +46,7 @@ export function StarRating({
           <button
             type="button"
             onClick={() => onChange(null)}
-            className="ml-2 inline-flex min-h-6 items-center px-1 py-1 text-sm text-muted underline underline-offset-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown"
+            className="ml-2 inline-flex min-h-11 min-w-11 items-center justify-center px-1 py-1 text-sm text-muted underline underline-offset-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown"
           >
             Clear
           </button>

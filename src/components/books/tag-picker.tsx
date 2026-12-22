@@ -34,9 +34,9 @@ export function TagPicker({ userBookId, tags, suggestions }: { userBookId: strin
 
   return (
     <div>
-      <h2 className="text-sm font-medium text-ink">Tags</h2>
+      <h2 className="font-serif text-xl font-semibold">Tags</h2>
       {tags.length > 0 && (
-        <ul className="mt-2 flex flex-wrap gap-2">
+        <ul className="mt-3 flex flex-wrap gap-x-2 gap-y-3">
           {tags.map((tag) => (
             <li key={tag.id} className="flex min-w-0 max-w-full items-center gap-1 rounded-full border border-sage/40 bg-sage-soft py-0.5 pr-1 pl-3 text-sm">
               <span className="min-w-0 wrap-anywhere">{tag.name}</span>
@@ -45,7 +45,7 @@ export function TagPicker({ userBookId, tags, suggestions }: { userBookId: strin
                 onClick={() => remove(tag)}
                 disabled={pending}
                 aria-label={`Remove tag ${tag.name}`}
-                className="flex size-6 items-center justify-center rounded-full text-muted hover:bg-sage/30 hover:text-ink focus-visible:outline-2 focus-visible:outline-brown disabled:opacity-60"
+                className="relative flex size-6 items-center justify-center rounded-full text-muted after:absolute after:-inset-2.5 after:content-[''] hover:bg-sage/30 hover:text-ink focus-visible:outline-2 focus-visible:outline-brown disabled:opacity-60"
               >
                 <span aria-hidden="true">×</span>
               </button>
@@ -66,7 +66,7 @@ export function TagPicker({ userBookId, tags, suggestions }: { userBookId: strin
             maxLength={40}
             autoComplete="off"
             placeholder="Add a tag, e.g. favourites"
-            className="block w-full rounded-input border border-line bg-surface px-3.5 py-2 text-base text-ink shadow-sm hover:border-sage focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brown"
+            className="block min-h-11 w-full rounded-input border border-line bg-surface px-3.5 py-2 text-base text-ink shadow-sm hover:border-sage focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brown"
           />
           <datalist id={listId}>
             {suggestions.filter((s) => !have.has(s.toLowerCase())).map((s) => (
@@ -77,7 +77,7 @@ export function TagPicker({ userBookId, tags, suggestions }: { userBookId: strin
         <button
           type="submit"
           disabled={pending || name.trim() === ""}
-          className="rounded-input border border-line bg-surface px-4 py-2 text-sm font-medium text-ink shadow-sm transition-colors hover:border-sage focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-11 rounded-input border border-line bg-surface px-4 py-2 text-sm font-medium text-ink shadow-sm transition-colors hover:border-sage focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown disabled:cursor-not-allowed disabled:opacity-60"
         >
           Add
         </button>

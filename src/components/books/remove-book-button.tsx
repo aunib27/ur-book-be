@@ -10,7 +10,7 @@ export function RemoveBookButton({ userBookId, title }: { userBookId: string; ti
   const [pending, startTransition] = useTransition();
 
   const base =
-    "rounded-input border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown disabled:opacity-70";
+    "min-h-11 rounded-input border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown disabled:opacity-70";
 
   if (!confirming) {
     return (

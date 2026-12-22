@@ -12,7 +12,7 @@ import { FocusFirstError } from "@/components/ui/focus-first-error";
 export type QuoteData = { id: string; quote_text: string; page_number: number | null; note: string | null };
 
 const linkButton =
-  "text-sm font-medium text-brown underline underline-offset-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown";
+  "inline-flex min-h-11 min-w-11 items-center justify-center text-sm font-medium text-brown underline underline-offset-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown";
 
 export function QuoteSection({ userBookId, quotes }: { userBookId: string; quotes: QuoteData[] }) {
   return (
@@ -148,7 +148,7 @@ function QuoteItem({ quote }: { quote: QuoteData }) {
                   if (!result.ok) setError(result.message ?? "Something went wrong.");
                 })
               }
-              className="text-sm font-semibold text-danger underline underline-offset-4 disabled:opacity-70"
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-danger underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown disabled:opacity-70"
             >
               {pending ? "Deleting…" : "Yes, delete"}
             </button>
@@ -163,7 +163,7 @@ function QuoteItem({ quote }: { quote: QuoteData }) {
           )}
         </div>
       ) : (
-        <div className="mt-4 flex gap-5">
+        <div className="mt-2 flex gap-3">
           <button type="button" onClick={() => setMode("edit")} className={linkButton}>
             Edit
           </button>
