@@ -5,11 +5,11 @@ import { useEffect, useRef } from "react";
 
 type Chip = { label: string; href: string; active: boolean };
 
-// The status filter as a row of chips. It scrolls sideways (no visible
+// A filter as a row of chips (status on Library, year on Bookshelf). It scrolls sideways (no visible
 // scrollbar) and, on load, brings the active chip into view so "DNF" isn't
 // hidden off-screen on a phone. The chips are plain links, so the filter lives
 // in the URL like before.
-export function StatusChips({ chips }: { chips: Chip[] }) {
+export function StatusChips({ chips, label = "Filter by status" }: { chips: Chip[]; label?: string }) {
   const row = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export function StatusChips({ chips }: { chips: Chip[] }) {
   }, [chips]);
 
   return (
-    <nav ref={row} aria-label="Filter by status" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:-mx-0 md:px-0">
+    <nav ref={row} aria-label={label} className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:-mx-0 md:px-0">
       {chips.map((chip) => (
         <Link
           key={chip.label}
