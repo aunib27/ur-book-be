@@ -46,6 +46,19 @@
   }
 }
 
+/* A row that scrolls sideways without showing a scrollbar (status chips). */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Page behind an open modal dialog (Filters sheet) must not scroll. */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
 body {
   background: var(--color-cream);
   color: var(--color-ink);

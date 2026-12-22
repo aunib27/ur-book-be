@@ -8,10 +8,13 @@ const STYLES: Record<ReadingStatus, string> = {
   dnf: "bg-[#EEEAE4] border-line",
 };
 
-export function StatusBadge({ status }: { status: ReadingStatus }) {
+// `detail` is extra text after the label (for example "63%"). A long badge wraps
+// onto a second line inside a softly rounded shape instead of overflowing.
+export function StatusBadge({ status, detail }: { status: ReadingStatus; detail?: string }) {
   return (
-    <span className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-medium text-ink ${STYLES[status]}`}>
+    <span className={`inline-block rounded-2xl border px-2.5 py-0.5 text-xs leading-snug font-medium text-ink ${STYLES[status]}`}>
       {STATUS_LABELS[status]}
+      {detail ? ` · ${detail}` : ""}
     </span>
   );
 }

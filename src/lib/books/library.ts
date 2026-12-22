@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth/user";
+import { effectivePageCount } from "@/lib/books/page-count";
 import { createClient } from "@/lib/supabase/server";
 
 // Reads the signed-in user's library. RLS already limits user_books to the
@@ -13,16 +14,17 @@ export const getLibrary = cache(async () => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("user_books")
-    .select("id, status, created_at, finished_at, book:books(title, authors, cover_url), user_book_tags(tag_id)")
+    .select("id, status, created_at, finished_at, current_page, page_count_override, book:books(title, authors, cover_url, page_count), user_book_tags(tag_id)")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     // A personal library; filtering/sorting happens in the app (see library-filters.ts).
     .limit(2000);
   if (error) throw new Error(`Could not load your library: ${error.message}`);
   // book is never null (user_books.book_id is NOT NULL and the book is visible to its owner).
-  return (data ?? []).filter((row) => row.book !== null) as (Omit<(typeof data)[number], "book"> & {
-    book: NonNullable<(typeof data)[number]["book"]>;
-  })[];
+  // page_count is the reader's own number when they set one (see page-count.ts).
+  return (data ?? []).flatMap((row) =>
+    row.book ? [{ ...row, book: { ...row.book, page_count: effectivePageCount(row.page_count_override, row.book.page_count) } }] : [],
+  );
 });
 
 /** One library entry with its full book record, or null if it isn't the user's. */

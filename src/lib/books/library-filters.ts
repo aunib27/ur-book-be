@@ -48,7 +48,9 @@ export type LibraryItem = {
   finished_at: string | null;
   /** Ids of the tags on this book. Optional so callers without tags still type-check. */
   user_book_tags?: { tag_id: string }[];
-  book: { title: string; authors: string[]; cover_url: string | null };
+  /** Progress for the grid card (optional: only the library page loads it). */
+  current_page?: number;
+  book: { title: string; authors: string[]; cover_url: string | null; page_count?: number | null };
 };
 
 const collator = new Intl.Collator("en", { sensitivity: "base", numeric: true });
