@@ -13,10 +13,10 @@ export const metadata: Metadata = { title: "Statistics" };
 
 export default function StatisticsPage({ searchParams }: PageProps<"/statistics">) {
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
         <p className="text-sm font-medium uppercase tracking-wide text-brown">Statistics</p>
-        <h1 className="mt-1 font-serif text-4xl font-semibold tracking-tight">Your reading in numbers</h1>
+        <h1 className="mt-1 font-serif text-3xl sm:text-4xl font-semibold tracking-tight">Your reading in numbers</h1>
       </div>
       <Suspense fallback={<StatsSkeleton />}>
         <StatsContent searchParams={searchParams} />
@@ -25,9 +25,9 @@ export default function StatisticsPage({ searchParams }: PageProps<"/statistics"
   );
 }
 
-const card = "rounded-card border border-line bg-surface p-6 shadow-soft";
+const card = "min-w-0 rounded-card border border-line bg-surface p-5 shadow-soft md:p-6";
 const navLink =
-  "rounded-input border border-line bg-surface px-3 py-1.5 text-sm font-medium hover:border-sage focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown";
+  "inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold hover:border-sage focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown";
 
 async function StatsContent({ searchParams }: { searchParams: PageProps<"/statistics">["searchParams"] }) {
   const params = parseStatsParams(await searchParams);
@@ -41,7 +41,7 @@ async function StatsContent({ searchParams }: { searchParams: PageProps<"/statis
         <p className="mx-auto mt-2 max-w-md text-muted">
           Mark a book as Read and your numbers will appear here: books per month and year, pages and more.
         </p>
-        <Link href="/library" className="mt-4 inline-block font-medium text-brown underline underline-offset-4 hover:text-ink">
+        <Link href="/library" className="mt-4 inline-flex min-h-11 items-center font-medium text-brown underline underline-offset-4 hover:text-ink">
           Go to your library
         </Link>
       </div>
@@ -54,8 +54,8 @@ async function StatsContent({ searchParams }: { searchParams: PageProps<"/statis
   const withMonth = (href: string) => (params.month ? `${href}${href.includes("?") ? "&" : "?"}month=${params.month}` : href);
 
   return (
-    <div className="space-y-8">
-      <section aria-label="Totals" className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
+      <section aria-label="Totals" className="grid grid-cols-2 gap-4 md:col-span-2 lg:grid-cols-3">
         <Stat label="Books read" value={String(summary.totalBooks)} note="all time" />
         <Stat
           label="Pages read"
@@ -63,6 +63,7 @@ async function StatsContent({ searchParams }: { searchParams: PageProps<"/statis
           note={`based on ${summary.booksWithPages} of ${summary.totalBooks} ${summary.totalBooks === 1 ? "book" : "books"} with page counts`}
         />
         <Stat
+          className="col-span-2 lg:col-span-1"
           label="Longest book"
           value={summary.longest ? `${summary.longest.pages.toLocaleString("en-GB")} pages` : "–"}
           note={summary.longest?.title ?? "no page counts yet"}
@@ -70,7 +71,7 @@ async function StatsContent({ searchParams }: { searchParams: PageProps<"/statis
       </section>
 
       {s.goal ? (
-        <section aria-labelledby="goal-heading" className={card}>
+        <section aria-labelledby="goal-heading" className={`${card} md:col-span-2`}>
           <h2 id="goal-heading" className="font-serif text-xl font-semibold">
             {s.currentYear} reading goal
           </h2>
@@ -85,7 +86,7 @@ async function StatsContent({ searchParams }: { searchParams: PageProps<"/statis
           </p>
         </section>
       ) : (
-        <section className={card}>
+        <section className={`${card} md:col-span-2`}>
           <h2 className="font-serif text-xl font-semibold">{s.currentYear} reading goal</h2>
           <p className="mt-2 text-sm text-muted">
             Set how many books you want to read this year and follow your progress here.{" "}
@@ -96,7 +97,7 @@ async function StatsContent({ searchParams }: { searchParams: PageProps<"/statis
         </section>
       )}
 
-      <section aria-labelledby="months-heading" className={card}>
+      <section aria-labelledby="months-heading" className={`${card} md:col-span-2`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="months-heading" className="font-serif text-xl font-semibold">
             Books per month, {s.year}
@@ -160,7 +161,7 @@ async function StatsContent({ searchParams }: { searchParams: PageProps<"/statis
         )}
       </section>
 
-      <section aria-labelledby="calendar-heading" className={card}>
+      <section aria-labelledby="calendar-heading" className={`${card} md:col-span-2`}>
         <h2 id="calendar-heading" className="mb-4 font-serif text-xl font-semibold">
           Reading activity
         </h2>
@@ -176,24 +177,25 @@ function paceText(diff: number): string {
   return `You're ${n} ${n === 1 ? "book" : "books"} ${diff > 0 ? "ahead of" : "behind"} an even pace.`;
 }
 
-function Stat({ label, value, note }: { label: string; value: string; note: string }) {
+function Stat({ label, value, note, className = "" }: { label: string; value: string; note: string; className?: string }) {
   return (
-    <div className="rounded-card border border-line bg-surface p-5 shadow-soft">
+    <div className={`min-w-0 rounded-card border border-line bg-surface p-4 shadow-soft md:p-5 ${className}`}>
       <p className="text-sm font-medium text-muted">{label}</p>
-      <p className="mt-1 font-serif text-3xl font-semibold">{value}</p>
-      <p className="mt-1 text-xs text-muted">{note}</p>
+      <p className="mt-1 font-serif text-3xl font-semibold leading-tight wrap-anywhere">{value}</p>
+      <p className="mt-1 text-[13px] leading-snug text-muted wrap-anywhere">{note}</p>
     </div>
   );
 }
 
 function StatsSkeleton() {
   return (
-    <div role="status" aria-label="Loading statistics" className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-28 w-full" />
+    <div role="status" aria-label="Loading statistics" className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
+      <div className="grid grid-cols-2 gap-4 md:col-span-2 lg:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <Skeleton key={i} className={`h-28 w-full ${i === 2 ? "col-span-2 lg:col-span-1" : ""}`} />
         ))}
       </div>
+      <Skeleton className="h-72 w-full md:col-span-2" />
       <Skeleton className="h-72 w-full" />
       <Skeleton className="h-72 w-full" />
     </div>

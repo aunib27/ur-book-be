@@ -10,7 +10,7 @@ decisions. Do them in order. Items marked **YOU** can't be done from the code.
 ## 0. The code is on GitHub (done)
 
 The repository `aunib27/ur-book-be` is **private** and `main` is pushed. Vercel
-imports it from there. `.env.local` is git-ignored; confirm with
+deploys it from there. `.env.local` is git-ignored; confirm with
 `git ls-files | findstr env` that only `.env.example` shows up. Exports and
 backups from reading apps (`*.libak`, `LithiumExport*`, `_incoming/`) are
 git-ignored too.
@@ -108,8 +108,10 @@ test accounts and invite nobody yet.
 
 ## 4. Vercel (YOU)
 
-1. Vercel, **Add New, Project**, import the GitHub repository. Framework: Next.js
-   (auto-detected). No build or output overrides.
+1. **Done:** the Vercel project is already imported from GitHub and deployed at
+   https://ur-book-be.vercel.app (Framework: Next.js, auto-detected, no build or
+   output overrides). Later pushes to `main` deploy automatically. Check the
+   settings below if you ever create the project again.
 2. **Environment Variables** (Production). The `NEXT_PUBLIC_` ones are baked in at
    build time, so set them *before* the first deploy (or redeploy after changing):
 
