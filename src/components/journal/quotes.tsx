@@ -9,7 +9,7 @@ import { TextField } from "@/components/ui/text-field";
 import { initialFormState } from "@/lib/auth/form-state";
 import { FocusFirstError } from "@/components/ui/focus-first-error";
 
-export type QuoteData = { id: string; quote_text: string; page_number: number | null; note: string | null };
+export type QuoteData = { id: string; quote_text: string; page_number: number | null; note: string | null; section_title?: string | null };
 
 const linkButton =
   "inline-flex min-h-11 min-w-11 items-center justify-center text-sm font-medium text-brown underline underline-offset-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown";
@@ -132,6 +132,7 @@ function QuoteItem({ quote }: { quote: QuoteData }) {
       <blockquote className="border-l-4 border-sage pl-4 font-serif text-lg leading-7 wrap-anywhere whitespace-pre-line">
         {quote.quote_text}
       </blockquote>
+      {quote.section_title && <p className="mt-2 text-sm text-muted wrap-anywhere">{quote.section_title}</p>}
       {quote.page_number && <p className="mt-2 text-sm text-muted">Page {quote.page_number}</p>}
       {quote.note && <p className="mt-3 text-sm leading-6 wrap-anywhere whitespace-pre-line text-ink">{quote.note}</p>}
 

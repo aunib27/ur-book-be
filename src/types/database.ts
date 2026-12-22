@@ -39,6 +39,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      book_bookmarks: {
+        Row: {
+          created_at: string
+          external_id: string | null
+          id: string
+          label: string
+          location_label: string | null
+          source: string
+          user_book_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          external_id?: string | null
+          id?: string
+          label: string
+          location_label?: string | null
+          source?: string
+          user_book_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          external_id?: string | null
+          id?: string
+          label?: string
+          location_label?: string | null
+          source?: string
+          user_book_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "book_bookmarks_user_book_fk"
+            columns: ["user_book_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "user_books"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       books: {
         Row: {
           authors: string[]
@@ -155,10 +197,13 @@ export type Database = {
       quotes: {
         Row: {
           created_at: string
+          external_id: string | null
           id: string
           note: string | null
           page_number: number | null
           quote_text: string
+          section_title: string | null
+          source: string
           updated_at: string
           user_book_id: string
           user_id: string
@@ -166,20 +211,26 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          external_id?: string | null
           id?: string
           note?: string | null
           page_number?: number | null
           quote_text: string
+          section_title?: string | null
+          source?: string
           updated_at?: string
           user_book_id: string
           user_id?: string
         }
         Update: {
           created_at?: string
+          external_id?: string | null
           id?: string
           note?: string | null
           page_number?: number | null
           quote_text?: string
+          section_title?: string | null
+          source?: string
           updated_at?: string
           user_book_id?: string
           user_id?: string
@@ -302,10 +353,13 @@ export type Database = {
           book_id: string
           created_at: string
           current_page: number
+          external_id: string | null
+          external_source: string | null
           finished_at: string | null
           genre_id: number | null
           id: string
           page_count_override: number | null
+          progress_percent: number | null
           rating: number | null
           reaction: string | null
           review: string | null
@@ -319,10 +373,13 @@ export type Database = {
           book_id: string
           created_at?: string
           current_page?: number
+          external_id?: string | null
+          external_source?: string | null
           finished_at?: string | null
           genre_id?: number | null
           id?: string
           page_count_override?: number | null
+          progress_percent?: number | null
           rating?: number | null
           reaction?: string | null
           review?: string | null
@@ -335,10 +392,13 @@ export type Database = {
           book_id?: string
           created_at?: string
           current_page?: number
+          external_id?: string | null
+          external_source?: string | null
           finished_at?: string | null
           genre_id?: number | null
           id?: string
           page_count_override?: number | null
+          progress_percent?: number | null
           rating?: number | null
           reaction?: string | null
           review?: string | null
@@ -380,6 +440,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      import_lithium_book: { Args: { payload: Json }; Returns: Json }
       is_valid_timezone: { Args: { tz: string }; Returns: boolean }
     }
     Enums: {

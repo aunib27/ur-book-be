@@ -34,7 +34,7 @@ export const getLibraryEntry = cache(async (userBookId: string) => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("user_books")
-    .select("id, status, current_page, started_at, finished_at, rating, reaction, review, genre_id, created_at, page_count_override, book:books(*)")
+    .select("id, status, current_page, started_at, finished_at, rating, reaction, review, genre_id, created_at, page_count_override, progress_percent, book:books(*)")
     .eq("id", userBookId)
     .eq("user_id", user.id)
     .maybeSingle();

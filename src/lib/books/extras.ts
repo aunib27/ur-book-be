@@ -54,10 +54,25 @@ export const getQuotes = cache(async (userBookId: string) => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("quotes")
-    .select("id, quote_text, page_number, note")
+    .select("id, quote_text, page_number, note, section_title")
     .eq("user_book_id", userBookId)
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
   if (error) throw new Error(`Could not load quotes: ${error.message}`);
+  return data ?? [];
+});
+
+/** Bookmarks imported from other apps (read-only list on the book page). */
+export const getBookmarks = cache(async (userBookId: string) => {
+  if (!z.uuid().safeParse(userBookId).success) return [];
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("book_bookmarks")
+    .select("id, label, location_label")
+    .eq("user_book_id", userBookId)
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Could not load bookmarks: ${error.message}`);
   return data ?? [];
 });

@@ -7,7 +7,7 @@ import { updateSession } from "@/lib/supabase/session";
 // and Server Actions verify the user again, and the database enforces RLS.
 
 // Pages that need a signed-in user (BLUEPRINT section 7.1, the (app) area).
-const PROTECTED_PREFIXES = ["/home", "/library", "/bookshelf", "/statistics", "/settings"];
+const PROTECTED_PREFIXES = ["/home", "/library", "/bookshelf", "/statistics", "/settings", "/import"];
 
 // Pages that only make sense when signed out. /reset-password is deliberately
 // NOT here: the email link signs the user in first, then lands on it.

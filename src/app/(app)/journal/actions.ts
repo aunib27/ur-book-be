@@ -102,6 +102,8 @@ export async function updateProgress(_previous: FormState, formData: FormData): 
     .from("user_books")
     .update({
       current_page: page,
+      // A real page replaces any imported percentage, so the two never disagree.
+      progress_percent: null,
       ...(starting ? { status: "currently_reading" as const, started_at: entry.started_at ?? today } : {}),
     })
     .eq("id", userBookId)

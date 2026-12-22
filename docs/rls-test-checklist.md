@@ -40,7 +40,7 @@ The advisor also lists "Leaked Password Protection Disabled". That is a Supabase
 
 | Area | Expected result |
 |---|---|
-| B reads A's profile, user_books, reading_logs, quotes, tags, tag links, manual books | 0 rows |
+| B reads A's profile, user_books, reading_logs, quotes, book_bookmarks, tags, tag links, manual books | 0 rows |
 | B updates or deletes any of A's rows | 0 rows affected |
 | B inserts a row owned by A, or a child row pointing at A's `user_book_id` / tag | rejected (RLS or foreign key) |
 | B links his own `user_books` row to A's private manual book | rejected |
@@ -73,3 +73,7 @@ node --env-file=.env.local supabase/tests/rls_api_test.mjs
 ## Testing without the hosted project
 
 There is no Docker on this machine, so there is no local Supabase stack. While writing the migrations, the SQL test was also run against PGlite (Postgres in WebAssembly) with stand-in `auth` objects, and mutation-tested: deliberately weakening a policy, a grant or an index made the matching checks fail. That harness lives outside the project; the hosted run above is the real check.
+
+## Lithium import (migration 5)
+
+`book_bookmarks` and the new `quotes`/`user_books` columns follow the same own-row policies. `import_lithium_book(jsonb)` is SECURITY INVOKER, executable by `authenticated` only. Checked end to end with throwaway users: user B calling it with A's book data creates nothing for A, a second import of the same files adds 0 rows, and a merge never changes the reader's status, rating, review or dates.

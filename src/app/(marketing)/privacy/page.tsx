@@ -17,6 +17,10 @@ export default function PrivacyPage() {
             Your library: the books you add, their reading status, dates, page progress, ratings, reviews, reactions,
             genres, tags and quotes.
           </li>
+          <li>
+            If you import from Lithium: the books, highlights and bookmarks you choose to import. The files you pick are read on
+            your own device and are never uploaded; only the books you confirm are sent.
+          </li>
           <li>Books you add by hand, and any edits you make to a book&apos;s details (kept as your own private copy).</li>
         </ul>
       </LegalSection>

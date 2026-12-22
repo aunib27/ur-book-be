@@ -83,6 +83,20 @@ async function SettingsContent() {
         </p>
         <FillGenres missing={missingGenres ?? 0} />
       </section>
+      <section aria-labelledby="import-heading" className="rounded-card border border-line bg-surface p-6 shadow-soft">
+        <h2 id="import-heading" className="font-serif text-xl font-semibold">
+          Import from Lithium
+        </h2>
+        <p className="mt-1 mb-4 text-sm text-muted">
+          Bring your books and highlights from the Lithium reader app. Your files are read on your device and you review everything before it is saved.
+        </p>
+        <Link
+          href="/import"
+          className="inline-flex min-h-11 items-center rounded-input border border-line px-4 text-sm font-semibold hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown"
+        >
+          Import books
+        </Link>
+      </section>
       <section aria-labelledby="export-heading" className="rounded-card border border-line bg-surface p-6 shadow-soft">
         <h2 id="export-heading" className="font-serif text-xl font-semibold">
           Export your data

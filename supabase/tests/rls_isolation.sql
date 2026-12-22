@@ -119,6 +119,8 @@ begin
       values (ub_a, 50, 50, current_date);
     insert into public.quotes (user_book_id, quote_text, page_number)
       values (ub_a, 'A quote', 12);
+    insert into public.book_bookmarks (user_book_id, label, location_label, source, external_id)
+      values (ub_a, 'A bookmark', 'Page 1', 'lithium', 'k1');
     insert into public.tags (name) values ('Fantasy') returning id into tag_a;
     insert into public.user_book_tags (user_book_id, tag_id) values (ub_a, tag_a);
 
@@ -170,7 +172,7 @@ begin
       pg_temp.cnt('select count(*) from public.profiles') = 1);
     res := pg_temp.chk(res, 'B sees 0 of A''s user_books',
       pg_temp.cnt(format('select count(*) from public.user_books where user_id = %L', ua)) = 0);
-    foreach tn in array array['reading_logs', 'quotes', 'tags', 'user_book_tags'] loop
+    foreach tn in array array['reading_logs', 'quotes', 'book_bookmarks', 'tags', 'user_book_tags'] loop
       res := pg_temp.chk(res, format('B sees 0 of A''s %s', tn),
         pg_temp.cnt(format('select count(*) from public.%I where user_id = %L', tn, ua)) = 0);
     end loop;
@@ -224,6 +226,10 @@ begin
     res := pg_temp.chk(res, 'B cannot add a quote to A''s book (as B): foreign key', e ~* 'foreign key', e);
     e := pg_temp.err(format('insert into public.quotes (user_id, user_book_id, quote_text) values (%L, %L, ''x'')', ua, ub_a));
     res := pg_temp.chk(res, 'B cannot add a quote to A''s book (as A): RLS', e ~* 'row-level security', e);
+    e := pg_temp.err(format('insert into public.book_bookmarks (user_id, user_book_id, label) values (%L, %L, ''x'')', ub, ub_a));
+    res := pg_temp.chk(res, 'B cannot add a bookmark to A''s book (as B): foreign key', e ~* 'foreign key', e);
+    e := pg_temp.err(format('insert into public.book_bookmarks (user_id, user_book_id, label) values (%L, %L, ''x'')', ua, ub_a));
+    res := pg_temp.chk(res, 'B cannot add a bookmark to A''s book (as A): RLS', e ~* 'row-level security', e);
     e := pg_temp.err(format('insert into public.tags (user_id, name) values (%L, ''x'')', ua));
     res := pg_temp.chk(res, 'B cannot create a tag owned by A', e ~* 'row-level security', e);
     e := pg_temp.err(format('insert into public.user_book_tags (user_book_id, tag_id, user_id) values (%L, %L, %L)', ub_b, tag_a, ub));
@@ -260,7 +266,7 @@ begin
     ------------------------------------------------ anonymous (not logged in)
     perform pg_temp.as_anon();
     foreach tn in array array['profiles', 'genres', 'books', 'user_books', 'reading_logs',
-                              'quotes', 'tags', 'user_book_tags'] loop
+                              'quotes', 'book_bookmarks', 'tags', 'user_book_tags'] loop
       e := pg_temp.err(format('select * from public.%I', tn));
       res := pg_temp.chk(res, format('anon cannot read %s', tn), e ~* 'permission denied', e);
       e := pg_temp.err(format('delete from public.%I', tn));
@@ -377,9 +383,9 @@ begin
       (select count(*) from public.books where id = b_ol) = 1);
 
     ------------------------------------------------ structure
-    res := pg_temp.chk(res, 'RLS enabled on all 8 public tables',
+    res := pg_temp.chk(res, 'RLS enabled on all 9 public tables',
       (select count(*) from pg_class c join pg_namespace s on s.oid = c.relnamespace
-        where s.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity) = 8
+        where s.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity) = 9
       and (select count(*) from pg_class c join pg_namespace s on s.oid = c.relnamespace
         where s.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity) = 0);
     res := pg_temp.chk(res, 'anon has no privileges on any public table',

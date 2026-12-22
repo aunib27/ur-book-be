@@ -14,7 +14,7 @@ import { GenreSelect } from "@/components/books/genre-select";
 import { TagPicker } from "@/components/books/tag-picker";
 import { PageCountForm } from "@/components/journal/page-count-form";
 import { QuoteSection } from "@/components/journal/quotes";
-import { getGenres, getEntryTags, getQuotes, getUserTags } from "@/lib/books/extras";
+import { getBookmarks, getGenres, getEntryTags, getQuotes, getUserTags } from "@/lib/books/extras";
 import { getLibraryEntry, getReadingLogs } from "@/lib/books/library";
 import { effectivePageCount } from "@/lib/books/page-count";
 import { cleanDescription } from "@/lib/openlibrary/description";
@@ -36,7 +36,7 @@ export default function BookDetailPage({ params }: PageProps<"/library/[userBook
 
 async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]">["params"] }) {
   const { userBookId } = await params;
-  const [entry, profile, logs, genres, entryTags, allTags, quotes] = await Promise.all([
+  const [entry, profile, logs, genres, entryTags, allTags, quotes, bookmarks] = await Promise.all([
     getLibraryEntry(userBookId),
     getProfile(),
     getReadingLogs(userBookId),
@@ -44,6 +44,7 @@ async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]
     getEntryTags(userBookId),
     getUserTags(),
     getQuotes(userBookId),
+    getBookmarks(userBookId),
   ]);
   if (!entry) notFound();
   const { book } = entry;
@@ -101,6 +102,12 @@ async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]
             <h2 id="progress-heading" className={cardHeading}>
               Reading progress
             </h2>
+            {entry.progress_percent !== null && entry.current_page === 0 && (
+              <p className="mt-3 text-sm text-muted">
+                Imported progress: {entry.progress_percent}%
+                {pageCount ? ` (about ${Math.round((entry.progress_percent / 100) * pageCount)} pages, an estimate)` : ""}. Enter a page below to replace it.
+              </p>
+            )}
             <div className="mt-3">
               <ProgressForm userBookId={entry.id} currentPage={entry.current_page} pageCount={pageCount} />
             </div>
@@ -206,6 +213,22 @@ async function BookDetail({ params }: { params: PageProps<"/library/[userBookId]
               <QuoteSection userBookId={entry.id} quotes={quotes} />
             </div>
           </section>
+
+          {bookmarks.length > 0 && (
+            <section aria-labelledby="bookmarks-heading" className={cardClass}>
+              <h2 id="bookmarks-heading" className={cardHeading}>
+                Bookmarks
+              </h2>
+              <ul className="mt-3 space-y-2">
+                {bookmarks.map((b) => (
+                  <li key={b.id} className="flex flex-wrap justify-between gap-x-4 text-sm">
+                    <span className="min-w-0 wrap-anywhere">{b.label}</span>
+                    {b.location_label && <span className="text-muted">{b.location_label}</span>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section className={cardClass}>
             <TagPicker userBookId={entry.id} tags={entryTags} suggestions={allTags.map((t) => t.name)} />
